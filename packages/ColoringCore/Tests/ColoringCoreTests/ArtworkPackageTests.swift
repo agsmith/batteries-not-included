@@ -29,6 +29,15 @@ final class ArtworkPackageTests: XCTestCase {
         XCTAssertEqual(restored.fills[2], RGBAColor(red: 255, green: 0, blue: 0))
     }
 
+    func testCatalogLoaderLoadsManifestReferences() throws {
+        let root = try makePackage()
+        let catalogURL = root.deletingLastPathComponent().appendingPathComponent("catalog.json")
+        let relative = root.lastPathComponent + "/manifest.json"
+        try Data("{\"schemaVersion\":1,\"catalogVersion\":1,\"artworks\":[\"\(relative)\"]}".utf8).write(to: catalogURL)
+        let packages = try ArtworkCatalogLoader.load(from: catalogURL)
+        XCTAssertEqual(packages.map(\.manifest.artworkID), ["arcade-1985-001"])
+    }
+
     private func makePackage(regionsPath: String = "regions.json") throws -> URL {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

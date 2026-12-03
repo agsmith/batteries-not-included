@@ -81,6 +81,28 @@ public struct ArtworkPackage: Sendable {
     }
 }
 
+public struct ArtworkCatalog: Codable, Equatable, Sendable {
+    public let schemaVersion: Int
+    public let catalogVersion: Int
+    public let artworks: [String]
+}
+
+public enum ArtworkCatalogLoader {
+    public static func load(from catalogURL: URL, fileManager: FileManager = .default) throws -> [ArtworkPackage] {
+        let catalog: ArtworkCatalog
+        do { catalog = try JSONDecoder().decode(ArtworkCatalog.self, from: Data(contentsOf: catalogURL)) }
+        catch { throw ArtworkPackageError.invalidManifest }
+        guard catalog.schemaVersion == 1 else { throw ArtworkPackageError.unsupportedSchema(catalog.schemaVersion) }
+        let root = catalogURL.deletingLastPathComponent()
+        return try catalog.artworks.map { path in
+            guard !path.hasPrefix("/") && !path.split(separator: "/").contains("..") else { throw ArtworkPackageError.unsafeAssetPath(path) }
+            let manifestURL = root.appendingPathComponent(path).standardizedFileURL
+            guard fileManager.fileExists(atPath: manifestURL.path) else { throw ArtworkPackageError.missingFile(path) }
+            return try ArtworkPackageLoader.load(from: manifestURL.deletingLastPathComponent(), fileManager: fileManager)
+        }
+    }
+}
+
 public enum ArtworkPackageError: Error, Equatable {
     case missingFile(String)
     case unsafeAssetPath(String)

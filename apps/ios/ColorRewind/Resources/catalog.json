@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "artworks": [
+    "Artwork/arcade-1985-001/manifest.json",
+    "Artwork/mixtape-1985-001/manifest.json",
+    "Artwork/kitchen-1976-001/manifest.json",
+    "Artwork/tv-night-1992-001/manifest.json",
+    "Artwork/roller-rink-1984-001/manifest.json"
+  ]
+}

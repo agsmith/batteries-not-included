@@ -14,5 +14,8 @@
 | GEN-009 | artwork-factory | validation tests | Implemented |
 | SEC-003 | contracts/factory | schema validation tests | Implemented for factory inputs |
 | SEC-005 | artwork-factory | dimension/format validation tests | Implemented |
-| CAT-001 | app/catalog | — | Planned |
+| CAT-001 | app/catalog | catalog loader test; simulator Home screen | Implemented |
+| CAT-004 | ColoringCore/app/catalog | catalog path and package validation test | Implemented |
+| NAV-001 | app/Home | simulator Home screen; NavigationLink manual acceptance | Implemented |
+| NAV-002 | app/Home + ColoringWorkspace | simulator card-to-workspace manual acceptance | Implemented |
 | SUB-005 | app/entitlements | — | Planned |

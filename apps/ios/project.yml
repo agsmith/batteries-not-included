@@ -17,14 +17,10 @@ targets:
       - path: ColorRewind
         excludes:
           - Resources
-      - path: ColorRewind/Resources/Artwork/arcade-1985-001/line-art.png
+      - path: ColorRewind/Resources/Artwork
+        type: folder
         buildPhase: resources
-      - path: ColorRewind/Resources/Artwork/arcade-1985-001/region-map.png
-        buildPhase: resources
-      - path: ColorRewind/Resources/Artwork/arcade-1985-001/regions.json
-        buildPhase: resources
-      - path: ColorRewind/Resources/Artwork/arcade-1985-001/manifest.json
-        buildPhase: resources
+      - path: ColorRewind/Resources/catalog.json
         buildPhase: resources
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.batteriesnotincluded.colorrewind

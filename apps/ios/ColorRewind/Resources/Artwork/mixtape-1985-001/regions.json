@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "regions": [
+    {
+      "id": 1,
+      "area": 7936,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "colorable": false
+    },
+    {
+      "id": 2,
+      "area": 18455,
+      "x": 13,
+      "y": 13,
+      "width": 113,
+      "height": 230,
+      "colorable": true
+    },
+    {
+      "id": 3,
+      "area": 18225,
+      "x": 131,
+      "y": 13,
+      "width": 112,
+      "height": 230,
+      "colorable": true
+    },
+    {
+      "id": 4,
+      "area": 3314,
+      "x": 39,
+      "y": 63,
+      "width": 59,
+      "height": 129,
+      "colorable": true
+    },
+    {
+      "id": 5,
+      "area": 3314,
+      "x": 159,
+      "y": 63,
+      "width": 59,
+      "height": 129,
+      "colorable": true
+    },
+    {
+      "id": 6,
+      "area": 1739,
+      "x": 53,
+      "y": 97,
+      "width": 37,
+      "height": 47,
+      "colorable": true
+    },
+    {
+      "id": 7,
+      "area": 1739,
+      "x": 167,
+      "y": 97,
+      "width": 37,
+      "height": 47,
+      "colorable": true
+    }
+  ]
+}

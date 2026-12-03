@@ -11,7 +11,7 @@ Color Rewind is an iOS/iPadOS coloring experience built around original nostalgi
 - `artwork-factory` — Python package for deterministic line-art segmentation and package validation.
 - `contracts` — JSON Schemas shared by Python and Swift implementations.
 - `docs` — requirements, architecture, and decisions.
-- `apps/ios` — reserved for the SwiftUI application target once the engine contract is stable.
+- `apps/ios` — SwiftUI application target, bundled artwork catalog, and offline coloring workspace.
 
 ## Quick start
 
@@ -40,13 +40,17 @@ xcodebuild -project apps/ios/ColorRewind.xcodeproj -scheme ColorRewind \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
+The app launches into a Home library backed by `apps/ios/ColorRewind/Resources/catalog.json`.
+Each catalog entry references a versioned artwork package under `Resources/Artwork`; selecting a
+card opens the existing offline coloring workspace.
+
 The simulator configuration is intentionally unsigned. Selecting an Apple development team is only required when deploying to a physical iPhone or iPad.
 
 Python tests use Pillow and the standard library. Swift tests use Swift Package Manager. The current environment must have Swift 5.9+ and Python 3.9+.
 
 ## Phase 1 scope
 
-Included: artwork manifest/region/palette contracts, deterministic connected-component segmentation for grayscale line art, lossless RGBA region-map encoding/decoding, package validation, the `ColoringCore` state model, local package loading, offline progress persistence, and a SwiftUI workspace shell.
+Included: artwork manifest/region/palette contracts, deterministic connected-component segmentation for grayscale line art, lossless RGBA region-map encoding/decoding, package and catalog validation, the `ColoringCore` state model, a bundled offline artwork library, offline progress persistence, and a SwiftUI coloring workspace.
 
 Not yet included: production region-map compositing, paid image generation, AWS infrastructure, subscriptions, analytics, production publishing, or a signed App Store build. Those come after the coloring proof is credible.
 

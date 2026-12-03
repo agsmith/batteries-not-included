@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "artworkId": "tv-night-1992-001",
+  "artworkVersion": 1,
+  "title": "Friday Night TV",
+  "description": "A trip to the arcade, rendered as original nostalgic line art.",
+  "decade": "1990s",
+  "difficulty": "easy",
+  "regionCount": 7,
+  "width": 256,
+  "height": 256,
+  "accessTier": "free",
+  "assets": {
+    "lineArt": "line-art.png",
+    "regionMap": "region-map.png",
+    "regions": "regions.json"
+  }
+}

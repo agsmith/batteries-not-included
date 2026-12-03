@@ -27,19 +27,38 @@ public struct RegionMap: Sendable {
         let imageWidth = cgImage.width
         let imageHeight = cgImage.height
         guard imageWidth > 0, imageHeight > 0 else { throw ColoringRendererError.cannotDecodeImage }
-        guard cgImage.bitsPerComponent == 8, cgImage.bitsPerPixel == 32, let data = cgImage.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else {
+        guard let data = cgImage.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else {
             throw ColoringRendererError.unsupportedPixelFormat
+        }
+        if cgImage.bitsPerComponent != 8 || (cgImage.bitsPerPixel != 24 && cgImage.bitsPerPixel != 32) {
+            width = imageWidth; height = imageHeight; ids = try Self.decodeIndexedImage(cgImage, width: imageWidth, height: imageHeight); return
+        }
+        if cgImage.bitsPerPixel == 24 {
+            let bytesPerRow = cgImage.bytesPerRow
+            let decodedIDs = (0..<imageHeight).flatMap { y in
+                (0..<imageWidth).map { x in
+                    let base = y * bytesPerRow + x * 3
+                    return UInt32(bytes[base]) << 16 | UInt32(bytes[base + 1]) << 8 | UInt32(bytes[base + 2])
+                }
+            }
+            width = imageWidth
+            height = imageHeight
+            ids = decodedIDs
+            return
+        }
+        if cgImage.bitsPerPixel != 32 {
+            width = imageWidth; height = imageHeight; ids = try Self.decodeIndexedImage(cgImage, width: imageWidth, height: imageHeight); return
         }
         let alphaInfo = cgImage.alphaInfo
         let byteOrder = cgImage.bitmapInfo.intersection(.byteOrderMask)
-        guard alphaInfo == .last || alphaInfo == .first || alphaInfo == .noneSkipLast || alphaInfo == .noneSkipFirst else { throw ColoringRendererError.unsupportedPixelFormat }
+        guard alphaInfo == .last || alphaInfo == .first || alphaInfo == .none || alphaInfo == .noneSkipLast || alphaInfo == .noneSkipFirst || alphaInfo == .premultipliedLast || alphaInfo == .premultipliedFirst else { throw ColoringRendererError.unsupportedPixelFormat }
         let offsets: (Int, Int, Int, Int)
         if byteOrder == .byteOrder32Big || byteOrder == [] {
-            offsets = alphaInfo == .last || alphaInfo == .noneSkipLast ? (0, 1, 2, 3) : (1, 2, 3, 0)
+            offsets = alphaInfo == .last || alphaInfo == .noneSkipLast || alphaInfo == .none || alphaInfo == .premultipliedLast ? (0, 1, 2, 3) : (1, 2, 3, 0)
         } else if byteOrder == .byteOrder32Little {
-            offsets = alphaInfo == .last || alphaInfo == .noneSkipLast ? (3, 2, 1, 0) : (2, 1, 0, 3)
+            offsets = alphaInfo == .last || alphaInfo == .noneSkipLast || alphaInfo == .none || alphaInfo == .premultipliedLast ? (3, 2, 1, 0) : (2, 1, 0, 3)
         } else {
-            throw ColoringRendererError.unsupportedPixelFormat
+            width = imageWidth; height = imageHeight; ids = try Self.decodeIndexedImage(cgImage, width: imageWidth, height: imageHeight); return
         }
         let bytesPerRow = cgImage.bytesPerRow
         let decodedIDs = (0..<imageHeight).flatMap { y in
@@ -52,6 +71,20 @@ public struct RegionMap: Sendable {
         height = imageHeight
         ids = decodedIDs
     }
+
+    private static func decodeIndexedImage(_ image: CGImage, width: Int, height: Int) throws -> [RegionID] {
+        var pixels = [UInt8](repeating: 0, count: width * height * 3)
+        guard let context = CGContext(data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 3, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { throw ColoringRendererError.unsupportedPixelFormat }
+        context.interpolationQuality = .none
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return (0..<height).flatMap { y in
+            (0..<width).map { x in
+                let base = y * width * 3 + x * 3
+                return UInt32(pixels[base]) << 16 | UInt32(pixels[base + 1]) << 8 | UInt32(pixels[base + 2])
+            }
+        }
+    }
+
 
     public init(contentsOf url: URL) throws {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {

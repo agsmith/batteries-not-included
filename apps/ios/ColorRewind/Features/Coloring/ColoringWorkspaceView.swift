@@ -13,12 +13,7 @@ struct ColoringWorkspaceView: View {
     @State private var exportedURL: URL?
     private let compositor: ColoringCompositor
 
-    init() {
-        guard let manifestURL = Bundle.main.url(forResource: "manifest", withExtension: "json") else { fatalError("Bundled artwork manifest is missing") }
-        let root = manifestURL.deletingLastPathComponent()
-        let package: ArtworkPackage
-        do { package = try ArtworkPackageLoader.load(from: root) }
-        catch { fatalError("Bundled artwork manifest failed validation: \(error)") }
+    init(package: ArtworkPackage) {
         let compositor: ColoringCompositor
         do { compositor = try ColoringCompositor(regionMapURL: package.regionMapURL, lineArtURL: package.lineArtURL) }
         catch { fatalError("Bundled artwork images failed decoding: \(error)") }

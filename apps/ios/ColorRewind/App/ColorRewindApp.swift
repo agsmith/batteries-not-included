@@ -4,7 +4,7 @@ import SwiftUI
 struct ColorRewindApp: App {
     var body: some Scene {
         WindowGroup {
-            ColoringWorkspaceView()
+            HomeView()
         }
     }
 }

@@ -9,6 +9,7 @@ Color Rewind is an iOS/iPadOS coloring experience built around original nostalgi
 - `packages/ColoringCore` — platform-independent Swift coloring state, undo/redo, and serialization.
 - `packages/ColoringRenderer` — lossless region-map decoding, tap lookup, and line-art compositing.
 - `artwork-factory` — Python package for deterministic line-art segmentation and package validation.
+- `artwork-factory/source-artwork` — original generated line-art sources used to build the bundled packages.
 - `contracts` — JSON Schemas shared by Python and Swift implementations.
 - `docs` — requirements, architecture, and decisions.
 - `apps/ios` — SwiftUI application target, bundled artwork catalog, and offline coloring workspace.

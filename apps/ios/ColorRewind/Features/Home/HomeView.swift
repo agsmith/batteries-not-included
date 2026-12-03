@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import ColoringCore
 
 struct HomeView: View {
@@ -41,7 +42,13 @@ private struct ArtworkCard: View {
         VStack(alignment: .leading, spacing: 10) {
             RoundedRectangle(cornerRadius: 16)
                 .fill(Color(red: 0.96, green: 0.91, blue: 0.78))
-                .overlay { Image(systemName: iconName).font(.system(size: 40, weight: .light)).foregroundStyle(.black.opacity(0.7)) }
+                .overlay {
+                    if let image = UIImage(contentsOfFile: package.lineArtURL.path) {
+                        Image(uiImage: image).resizable().scaledToFit().padding(10)
+                    } else {
+                        Image(systemName: iconName).font(.system(size: 40, weight: .light)).foregroundStyle(.black.opacity(0.7))
+                    }
+                }
                 .aspectRatio(1, contentMode: .fit)
             Text(package.manifest.title).font(.headline).foregroundStyle(.primary)
             Text("\(package.manifest.decade) · \(package.manifest.difficulty.capitalized)").font(.caption).foregroundStyle(.secondary)

@@ -14,5 +14,8 @@ test-renderer:
 test-app:
 	cd apps/ios && swift build
 
+test-ios-project:
+	cd apps/ios && xcodegen generate && xcodebuild -project ColorRewind.xcodeproj -scheme ColorRewind -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+
 format:
 	@echo "Formatting is intentionally deferred until the first toolchain-specific formatter is selected."

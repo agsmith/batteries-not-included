@@ -10,10 +10,11 @@ struct ColoringWorkspaceView: View {
     @State private var engine: ColoringEngine
     @State private var selectedColor = RGBAColor(red: 236, green: 69, blue: 153)
     @State private var exportMessage: String?
+    @State private var exportedURL: URL?
     private let compositor: ColoringCompositor
 
     init() {
-        guard let root = Bundle.module.url(forResource: "arcade-1985-001", withExtension: nil, subdirectory: "Artwork"),
+        guard let root = Bundle.main.url(forResource: "arcade-1985-001", withExtension: nil, subdirectory: "Artwork"),
               let package = try? ArtworkPackageLoader.load(from: root),
               let compositor = try? ColoringCompositor(regionMapURL: package.regionMapURL, lineArtURL: package.lineArtURL) else {
             fatalError("Bundled artwork package is invalid")
@@ -44,6 +45,9 @@ struct ColoringWorkspaceView: View {
                     Button("Undo") { _ = engine.undo() }.disabled(!engine.canUndo)
                     Button("Redo") { _ = engine.redo() }.disabled(!engine.canRedo)
                     Button("Export") { exportPNG() }
+                    if let exportedURL {
+                        ShareLink(item: exportedURL) { Label("Share", systemImage: "square.and.arrow.up") }
+                    }
                 }
                 ProgressView(value: engine.completion) { Text("\(Int(engine.completion * 100))% colored") }
                 if let exportMessage { Text(exportMessage).font(.caption).foregroundStyle(.secondary) }
@@ -58,6 +62,7 @@ struct ColoringWorkspaceView: View {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("ColorRewind-\(package.manifest.artworkID).png")
         do {
             try PNGExporter.write(image, to: url)
+            exportedURL = url
             exportMessage = "Exported to \(url.lastPathComponent)"
         } catch {
             exportMessage = "Export failed"

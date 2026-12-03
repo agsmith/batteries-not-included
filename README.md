@@ -25,6 +25,21 @@ The SwiftUI vertical slice can be built independently with:
 cd apps/ios && swift build
 ```
 
+To generate the real iOS/iPadOS Xcode project:
+
+```sh
+cd apps/ios
+xcodegen generate
+open ColorRewind.xcodeproj
+```
+
+The generated app target can be built headlessly with:
+
+```sh
+xcodebuild -project apps/ios/ColorRewind.xcodeproj -scheme ColorRewind \
+  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+```
+
 Python tests use Pillow and the standard library. Swift tests use Swift Package Manager. The current environment must have Swift 5.9+ and Python 3.9+.
 
 ## Phase 1 scope

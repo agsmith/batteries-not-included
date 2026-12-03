@@ -1,0 +1,367 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0CC81286FEEEEBAFAD053EC5 /* ColoringCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7E21096871F057123F020414 /* ColoringCore */; };
+		4BDE767BE87F732258C89BC4 /* ColoringWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */; };
+		62D1A79D483D65E085DF42E8 /* ColorRewindApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D919572219F4EA7798DEF19A /* ColorRewindApp.swift */; };
+		93D0ECBE3F4A6F6F6E46257A /* ColoringRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = FF95A7482DC6058C3525809D /* ColoringRenderer */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0443ACE14D81A4921E4AEBFB /* ColorRewind.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ColorRewind.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColoringWorkspaceView.swift; sourceTree = "<group>"; };
+		534496FB74078F52B84D14B4 /* ColoringCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ColoringCore; path = ../../packages/ColoringCore; sourceTree = SOURCE_ROOT; };
+		94AD2D60D4BDD366C1AC190B /* ColoringRenderer */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ColoringRenderer; path = ../../packages/ColoringRenderer; sourceTree = SOURCE_ROOT; };
+		D919572219F4EA7798DEF19A /* ColorRewindApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorRewindApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		9244D7BECD78FC437529765F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0CC81286FEEEEBAFAD053EC5 /* ColoringCore in Frameworks */,
+				93D0ECBE3F4A6F6F6E46257A /* ColoringRenderer in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		073CE186CA392122ACD0140F /* Coloring */ = {
+			isa = PBXGroup;
+			children = (
+				4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */,
+			);
+			path = Coloring;
+			sourceTree = "<group>";
+		};
+		56F96406FA6E6CB5C15E58D6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0443ACE14D81A4921E4AEBFB /* ColorRewind.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		57DC5C0A7A0E31869F4B430F /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				073CE186CA392122ACD0140F /* Coloring */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		8EB9838E259F75A4035A6F5A /* ColorRewind */ = {
+			isa = PBXGroup;
+			children = (
+				A0B4DA80FC7247DFC8AA535A /* App */,
+				57DC5C0A7A0E31869F4B430F /* Features */,
+			);
+			path = ColorRewind;
+			sourceTree = "<group>";
+		};
+		A0B4DA80FC7247DFC8AA535A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				D919572219F4EA7798DEF19A /* ColorRewindApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		CC53FC1313BE74FB950448AA = {
+			isa = PBXGroup;
+			children = (
+				8EB9838E259F75A4035A6F5A /* ColorRewind */,
+				EE3C430859556DCFFC744646 /* Packages */,
+				56F96406FA6E6CB5C15E58D6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		EE3C430859556DCFFC744646 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				534496FB74078F52B84D14B4 /* ColoringCore */,
+				94AD2D60D4BDD366C1AC190B /* ColoringRenderer */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1C3AD4D006BC4F2FD461ECC2 /* ColorRewind */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4080639A0CF5059D888ADDFF /* Build configuration list for PBXNativeTarget "ColorRewind" */;
+			buildPhases = (
+				B363A809BA62B5A9DD07B013 /* Sources */,
+				9244D7BECD78FC437529765F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ColorRewind;
+			packageProductDependencies = (
+				7E21096871F057123F020414 /* ColoringCore */,
+				FF95A7482DC6058C3525809D /* ColoringRenderer */,
+			);
+			productName = ColorRewind;
+			productReference = 0443ACE14D81A4921E4AEBFB /* ColorRewind.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B84649F1111F767478174DD0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 4F4FF7591726C019C0892CE2 /* Build configuration list for PBXProject "ColorRewind" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = CC53FC1313BE74FB950448AA;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				3FEC9A77D9605D0611AF5C20 /* XCLocalSwiftPackageReference "../../packages/ColoringCore" */,
+				C65A6897CDF9A7A3271B5F0C /* XCLocalSwiftPackageReference "../../packages/ColoringRenderer" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 56F96406FA6E6CB5C15E58D6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1C3AD4D006BC4F2FD461ECC2 /* ColorRewind */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B363A809BA62B5A9DD07B013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				62D1A79D483D65E085DF42E8 /* ColorRewindApp.swift in Sources */,
+				4BDE767BE87F732258C89BC4 /* ColoringWorkspaceView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		259A5D9FF50CDAE639B07D43 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.batteriesnotincluded.colorrewind;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6FD71F743186577C03B0F37C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		C0B5C2ECBBAD788AFE334D6C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		EC26BA0C9AA60AA3D798C51C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.batteriesnotincluded.colorrewind;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4080639A0CF5059D888ADDFF /* Build configuration list for PBXNativeTarget "ColorRewind" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EC26BA0C9AA60AA3D798C51C /* Debug */,
+				259A5D9FF50CDAE639B07D43 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4F4FF7591726C019C0892CE2 /* Build configuration list for PBXProject "ColorRewind" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6FD71F743186577C03B0F37C /* Debug */,
+				C0B5C2ECBBAD788AFE334D6C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		3FEC9A77D9605D0611AF5C20 /* XCLocalSwiftPackageReference "../../packages/ColoringCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../packages/ColoringCore;
+		};
+		C65A6897CDF9A7A3271B5F0C /* XCLocalSwiftPackageReference "../../packages/ColoringRenderer" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../packages/ColoringRenderer;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7E21096871F057123F020414 /* ColoringCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ColoringCore;
+		};
+		FF95A7482DC6058C3525809D /* ColoringRenderer */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ColoringRenderer;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = B84649F1111F767478174DD0 /* Project object */;
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://color-rewind.example/contracts/regions.schema.json",
+  "type": "object",
+  "required": ["schemaVersion", "regions"],
+  "properties": {
+    "schemaVersion": {"type": "integer", "const": 1},
+    "regions": {"type": "array", "items": {"type": "object", "required": ["id", "area", "x", "y", "width", "height", "colorable"], "properties": {"id": {"type": "integer", "minimum": 1}, "area": {"type": "integer", "minimum": 1}, "x": {"type": "integer", "minimum": 0}, "y": {"type": "integer", "minimum": 0}, "width": {"type": "integer", "minimum": 1}, "height": {"type": "integer", "minimum": 1}, "colorable": {"type": "boolean"}}, "additionalProperties": false}}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,25 @@
+from PIL import Image, ImageDraw
+
+from color_rewind_factory.segmentation import segment_artwork
+
+
+def test_enclosed_rectangle_creates_colorable_interior():
+    image = Image.new("L", (30, 30), 255)
+    ImageDraw.Draw(image).rectangle((5, 5, 24, 24), outline=0, width=1)
+    result = segment_artwork(image)
+    assert result.region_count == 2
+    interiors = [region for region in result.regions if region.colorable]
+    assert len(interiors) == 1
+    assert result.region_map[15][15] == interiors[0].id
+
+
+def test_repeated_segmentation_is_deterministic():
+    image = Image.new("L", (10, 10), 255)
+    ImageDraw.Draw(image).line((5, 0, 5, 9), fill=0)
+    assert segment_artwork(image) == segment_artwork(image)
+
+
+def test_tiny_regions_are_rejected():
+    image = Image.new("L", (4, 4), 255)
+    result = segment_artwork(image, minimum_region_area=20)
+    assert result.regions == ()

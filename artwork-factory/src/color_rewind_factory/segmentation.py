@@ -1,0 +1,107 @@
+"""Small, deterministic baseline segmenter for monochrome line artwork.
+
+This intentionally uses Pillow and Python data structures so the proof of concept
+has no native OpenCV dependency. It is not the final AI-art repair pipeline.
+"""
+
+from collections import deque
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Iterable, Union
+
+from PIL import Image
+
+
+@dataclass(frozen=True)
+class Region:
+    id: int
+    area: int
+    x: int
+    y: int
+    width: int
+    height: int
+    colorable: bool
+
+
+@dataclass(frozen=True)
+class SegmentationResult:
+    width: int
+    height: int
+    region_map: tuple[tuple[int, ...], ...]
+    regions: tuple[Region, ...]
+
+    @property
+    def region_count(self) -> int:
+        return len(self.regions)
+
+
+def _neighbors(x: int, y: int, width: int, height: int) -> Iterable[tuple[int, int]]:
+    if x > 0:
+        yield x - 1, y
+    if x + 1 < width:
+        yield x + 1, y
+    if y > 0:
+        yield x, y - 1
+    if y + 1 < height:
+        yield x, y + 1
+
+
+def segment_artwork(image: Image.Image, minimum_region_area: int = 4) -> SegmentationResult:
+    """Return connected white regions separated by dark line boundaries.
+
+    Region zero is reserved for boundary pixels. The outer background is marked
+    non-colorable; enclosed regions are colorable. Inputs are normalized to
+    grayscale and never modified.
+    """
+
+    if minimum_region_area < 1:
+        raise ValueError("minimum_region_area must be positive")
+    if image.width < 1 or image.height < 1:
+        raise ValueError("image must not be empty")
+
+    grayscale = image.convert("L")
+    width, height = grayscale.size
+    pixels = grayscale.load()
+    visited = [[False] * width for _ in range(height)]
+    region_map = [[0] * width for _ in range(height)]
+    regions: list[Region] = []
+    next_id = 1
+
+    for y in range(height):
+        for x in range(width):
+            if visited[y][x] or pixels[x, y] < 200:
+                visited[y][x] = True if pixels[x, y] < 200 else visited[y][x]
+                continue
+
+            queue = deque([(x, y)])
+            visited[y][x] = True
+            points: list[tuple[int, int]] = []
+            min_x = max_x = x
+            min_y = max_y = y
+            touches_edge = False
+
+            while queue:
+                current_x, current_y = queue.popleft()
+                points.append((current_x, current_y))
+                min_x, max_x = min(min_x, current_x), max(max_x, current_x)
+                min_y, max_y = min(min_y, current_y), max(max_y, current_y)
+                touches_edge |= current_x in (0, width - 1) or current_y in (0, height - 1)
+                for neighbor_x, neighbor_y in _neighbors(current_x, current_y, width, height):
+                    if not visited[neighbor_y][neighbor_x] and pixels[neighbor_x, neighbor_y] >= 200:
+                        visited[neighbor_y][neighbor_x] = True
+                        queue.append((neighbor_x, neighbor_y))
+
+            if len(points) < minimum_region_area:
+                continue
+            colorable = not touches_edge
+            for point_x, point_y in points:
+                region_map[point_y][point_x] = next_id
+            regions.append(Region(next_id, len(points), min_x, min_y, max_x - min_x + 1, max_y - min_y + 1, colorable))
+            next_id += 1
+
+    return SegmentationResult(width, height, tuple(tuple(row) for row in region_map), tuple(regions))
+
+
+def segment_file(path: Union[str, Path], minimum_region_area: int = 4) -> SegmentationResult:
+    with Image.open(path) as image:
+        return segment_artwork(image, minimum_region_area)

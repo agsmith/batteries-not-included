@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://color-rewind.example/contracts/catalog.schema.json",
+  "type": "object",
+  "required": ["schemaVersion", "catalogVersion", "artworks"],
+  "properties": {"schemaVersion": {"type": "integer", "const": 1}, "catalogVersion": {"type": "integer", "minimum": 1}, "artworks": {"type": "array", "items": {"type": "string"}}},
+  "additionalProperties": false
+}

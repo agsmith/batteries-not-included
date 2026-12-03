@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://color-rewind.example/contracts/palette.schema.json",
+  "type": "object",
+  "required": ["schemaVersion", "paletteId", "name", "colors"],
+  "properties": {"schemaVersion": {"type": "integer", "const": 1}, "paletteId": {"type": "string"}, "name": {"type": "string", "minLength": 1}, "colors": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}}},
+  "additionalProperties": false
+}

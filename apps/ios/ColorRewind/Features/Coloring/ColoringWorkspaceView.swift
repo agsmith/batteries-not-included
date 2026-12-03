@@ -14,12 +14,14 @@ struct ColoringWorkspaceView: View {
     private let compositor: ColoringCompositor
 
     init() {
-        guard let manifestURL = Bundle.main.url(forResource: "manifest", withExtension: "json"),
-              let root = Optional(manifestURL.deletingLastPathComponent()),
-              let package = try? ArtworkPackageLoader.load(from: root),
-              let compositor = try? ColoringCompositor(regionMapURL: package.regionMapURL, lineArtURL: package.lineArtURL) else {
-            fatalError("Bundled artwork package is invalid")
-        }
+        guard let manifestURL = Bundle.main.url(forResource: "manifest", withExtension: "json") else { fatalError("Bundled artwork manifest is missing") }
+        let root = manifestURL.deletingLastPathComponent()
+        let package: ArtworkPackage
+        do { package = try ArtworkPackageLoader.load(from: root) }
+        catch { fatalError("Bundled artwork manifest failed validation: \(error)") }
+        let compositor: ColoringCompositor
+        do { compositor = try ColoringCompositor(regionMapURL: package.regionMapURL, lineArtURL: package.lineArtURL) }
+        catch { fatalError("Bundled artwork images failed decoding: \(error)") }
         self.package = package
         self.compositor = compositor
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!.appendingPathComponent("ColorRewind", isDirectory: true)

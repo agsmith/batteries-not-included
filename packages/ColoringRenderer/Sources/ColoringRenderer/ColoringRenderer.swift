@@ -24,24 +24,33 @@ public struct RegionMap: Sendable {
     }
 
     public init(cgImage: CGImage) throws {
-        width = cgImage.width
-        height = cgImage.height
-        guard width > 0, height > 0 else { throw ColoringRendererError.cannotDecodeImage }
-        var pixels = [UInt8](repeating: 0, count: width * height * 4)
-        guard let context = CGContext(
-            data: &pixels,
-            width: width,
-            height: height,
-            bitsPerComponent: 8,
-            bytesPerRow: width * 4,
-            space: CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.last.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
-        ) else { throw ColoringRendererError.unsupportedPixelFormat }
-        context.interpolationQuality = .none
-        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
-        ids = stride(from: 0, to: pixels.count, by: 4).map {
-            UInt32(pixels[$0]) << 24 | UInt32(pixels[$0 + 1]) << 16 | UInt32(pixels[$0 + 2]) << 8 | UInt32(pixels[$0 + 3])
+        let imageWidth = cgImage.width
+        let imageHeight = cgImage.height
+        guard imageWidth > 0, imageHeight > 0 else { throw ColoringRendererError.cannotDecodeImage }
+        guard cgImage.bitsPerComponent == 8, cgImage.bitsPerPixel == 32, let data = cgImage.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else {
+            throw ColoringRendererError.unsupportedPixelFormat
         }
+        let alphaInfo = cgImage.alphaInfo
+        let byteOrder = cgImage.bitmapInfo.intersection(.byteOrderMask)
+        guard alphaInfo == .last || alphaInfo == .first || alphaInfo == .noneSkipLast || alphaInfo == .noneSkipFirst else { throw ColoringRendererError.unsupportedPixelFormat }
+        let offsets: (Int, Int, Int, Int)
+        if byteOrder == .byteOrder32Big || byteOrder == [] {
+            offsets = alphaInfo == .last || alphaInfo == .noneSkipLast ? (0, 1, 2, 3) : (1, 2, 3, 0)
+        } else if byteOrder == .byteOrder32Little {
+            offsets = alphaInfo == .last || alphaInfo == .noneSkipLast ? (3, 2, 1, 0) : (2, 1, 0, 3)
+        } else {
+            throw ColoringRendererError.unsupportedPixelFormat
+        }
+        let bytesPerRow = cgImage.bytesPerRow
+        let decodedIDs = (0..<imageHeight).flatMap { y in
+            (0..<imageWidth).map { x in
+                let base = y * bytesPerRow + x * 4
+                return UInt32(bytes[base + offsets.0]) << 16 | UInt32(bytes[base + offsets.1]) << 8 | UInt32(bytes[base + offsets.2])
+            }
+        }
+        width = imageWidth
+        height = imageHeight
+        ids = decodedIDs
     }
 
     public init(contentsOf url: URL) throws {

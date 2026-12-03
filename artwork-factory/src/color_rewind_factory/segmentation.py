@@ -108,10 +108,12 @@ def segment_file(path: Union[str, Path], minimum_region_area: int = 4) -> Segmen
 
 
 def encode_region_map(result: SegmentationResult) -> Image.Image:
-    """Encode IDs as lossless big-endian RGBA bytes for the Swift renderer."""
+    """Encode IDs in RGB channels with opaque alpha for cross-platform PNG decoding."""
     pixels = bytearray(result.width * result.height * 4)
     for y, row in enumerate(result.region_map):
         for x, region_id in enumerate(row):
             index = (y * result.width + x) * 4
-            pixels[index:index + 4] = int(region_id).to_bytes(4, "big", signed=False)
+            if region_id > 0xFFFFFF:
+                raise ValueError("region IDs must fit in 24 bits for the PNG wire format")
+            pixels[index:index + 4] = bytes((region_id >> 16, region_id >> 8, region_id & 0xFF, 0xFF))
     return Image.frombytes("RGBA", (result.width, result.height), bytes(pixels))

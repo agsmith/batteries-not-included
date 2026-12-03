@@ -6,4 +6,4 @@ At tap time, the future renderer will map canvas coordinates to an artwork-space
 
 Line art is immutable. `ColoringRenderer` decodes a lossless RGBA region map, maps artwork-space taps to region IDs, composites fills, and draws the line art over the result. Metal remains an optimization only if profiling justifies it.
 
-The region-map wire format is four big-endian bytes per pixel representing a `UInt32` region ID. Region zero is reserved for non-colorable/background pixels. The Python factory and Swift renderer share this format.
+The region-map wire format is an opaque RGBA PNG with one 24-bit region ID in the RGB channels and `0xFF` alpha. Region zero is reserved for non-colorable/background pixels. This avoids platform-specific alpha normalization while retaining more than enough IDs for a coloring page. The Python factory and Swift renderer share this format.

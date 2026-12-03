@@ -30,4 +30,4 @@ def test_region_map_encodes_ids_as_lossless_rgba():
     result = segment_artwork(image)
     encoded = encode_region_map(result)
     assert encoded.mode == "RGBA"
-    assert encoded.getpixel((1, 1)) == (0, 0, 0, 1)
+    assert encoded.getpixel((1, 1)) == (0, 0, 1, 255)

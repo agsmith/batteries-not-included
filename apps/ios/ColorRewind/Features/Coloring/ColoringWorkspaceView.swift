@@ -4,28 +4,63 @@ import ColoringCore
 import ColoringRenderer
 
 struct ColoringWorkspaceView: View {
-    @State private var engine = ColoringEngine(artworkID: "arcade-1985-001", artworkVersion: 1, validRegions: [1, 2])
+    private let package: ArtworkPackage
+    private let progressURL: URL
+    private let documentStore = ColoringDocumentStore()
+    @State private var engine: ColoringEngine
     @State private var selectedColor = RGBAColor(red: 236, green: 69, blue: 153)
+    @State private var exportMessage: String?
     private let compositor: ColoringCompositor
 
-    init() { compositor = DemoArtwork.makeCompositor() }
+    init() {
+        guard let root = Bundle.module.url(forResource: "arcade-1985-001", withExtension: nil, subdirectory: "Artwork"),
+              let package = try? ArtworkPackageLoader.load(from: root),
+              let compositor = try? ColoringCompositor(regionMapURL: package.regionMapURL, lineArtURL: package.lineArtURL) else {
+            fatalError("Bundled artwork package is invalid")
+        }
+        self.package = package
+        self.compositor = compositor
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!.appendingPathComponent("ColorRewind", isDirectory: true)
+        try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
+        self.progressURL = support.appendingPathComponent("\(package.manifest.artworkID)-v\(package.manifest.artworkVersion).json")
+        let saved = try? documentStore.load(from: progressURL)
+        if let saved, saved.artworkID == package.manifest.artworkID, saved.artworkVersion == package.manifest.artworkVersion {
+            _engine = State(initialValue: ColoringEngine(document: saved, validRegions: package.colorableRegionIDs))
+        } else {
+            _engine = State(initialValue: ColoringEngine(artworkID: package.manifest.artworkID, artworkVersion: package.manifest.artworkVersion, validRegions: package.colorableRegionIDs))
+        }
+    }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
-                Text("Saturday at the Arcade").font(.title2.weight(.semibold))
-                Text("Tap either half of the page to color its region").foregroundStyle(.secondary)
-                ColoringCanvasView(engine: $engine, compositor: compositor, selectedColor: selectedColor).frame(minHeight: 320)
+                Text(package.manifest.title).font(.title2.weight(.semibold))
+                Text("Tap a region to color it").foregroundStyle(.secondary)
+                ColoringCanvasView(engine: $engine, compositor: compositor, colorableRegions: package.colorableRegionIDs, selectedColor: selectedColor).frame(minHeight: 320)
                 HStack {
                     ColorSwatch(color: .pink, selected: selectedColor == RGBAColor(red: 236, green: 69, blue: 153)) { selectedColor = RGBAColor(red: 236, green: 69, blue: 153) }
                     ColorSwatch(color: .cyan, selected: selectedColor == RGBAColor(red: 41, green: 197, blue: 220)) { selectedColor = RGBAColor(red: 41, green: 197, blue: 220) }
                     Spacer()
                     Button("Undo") { _ = engine.undo() }.disabled(!engine.canUndo)
                     Button("Redo") { _ = engine.redo() }.disabled(!engine.canRedo)
+                    Button("Export") { exportPNG() }
                 }
                 ProgressView(value: engine.completion) { Text("\(Int(engine.completion * 100))% colored") }
+                if let exportMessage { Text(exportMessage).font(.caption).foregroundStyle(.secondary) }
             }
             .padding().navigationTitle("Color Rewind")
+            .onChange(of: engine.document) { document in try? documentStore.save(document, to: progressURL) }
+        }
+    }
+
+    private func exportPNG() {
+        guard let image = try? compositor.image(fills: engine.document.fills) else { return }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("ColorRewind-\(package.manifest.artworkID).png")
+        do {
+            try PNGExporter.write(image, to: url)
+            exportMessage = "Exported to \(url.lastPathComponent)"
+        } catch {
+            exportMessage = "Export failed"
         }
     }
 }
@@ -33,6 +68,7 @@ struct ColoringWorkspaceView: View {
 private struct ColoringCanvasView: View {
     @Binding var engine: ColoringEngine
     let compositor: ColoringCompositor
+    let colorableRegions: Set<RegionID>
     let selectedColor: RGBAColor
     @State private var renderedImage: CGImage?
     @State private var zoom: CGFloat = 1
@@ -51,7 +87,7 @@ private struct ColoringCanvasView: View {
             .simultaneousGesture(DragGesture().onChanged { offset = $0.translation })
             .simultaneousGesture(SpatialTapGesture().onEnded { value in
                 let point = artworkPoint(for: value.location, in: geometry.size)
-                guard let region = compositor.regionID(atArtworkPoint: point, colorableRegions: [1, 2]) else { return }
+                guard let region = compositor.regionID(atArtworkPoint: point, colorableRegions: colorableRegions) else { return }
                 try? engine.fill(region: region, color: selectedColor)
                 renderedImage = try? compositor.image(fills: engine.document.fills)
             })
@@ -75,20 +111,5 @@ private struct ColorSwatch: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) { Circle().fill(color).frame(width: 42, height: 42).overlay(Circle().stroke(.black, lineWidth: selected ? 3 : 0)) }.accessibilityLabel("Select color")
-    }
-}
-
-private enum DemoArtwork {
-    static func makeCompositor() -> ColoringCompositor {
-        let width = 160, height = 160
-        var mapBytes = [UInt8](repeating: 0, count: width * height * 4)
-        for y in 0..<height { for x in 0..<width {
-            let id: UInt32 = x < width / 2 ? 1 : 2; let index = (y * width + x) * 4
-            mapBytes[index] = UInt8((id >> 24) & 0xff); mapBytes[index + 1] = UInt8((id >> 16) & 0xff); mapBytes[index + 2] = UInt8((id >> 8) & 0xff); mapBytes[index + 3] = UInt8(id & 0xff)
-        }}
-        guard let mapContext = CGContext(data: &mapBytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.last.rawValue | CGBitmapInfo.byteOrder32Big.rawValue), let mapImage = mapContext.makeImage(), let lineContext = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue) else { fatalError("Unable to create demo artwork") }
-        lineContext.setStrokeColor(CGColor(gray: 0, alpha: 1)); lineContext.setLineWidth(4); lineContext.stroke(CGRect(x: 2, y: 2, width: width - 4, height: height - 4)); lineContext.move(to: CGPoint(x: width / 2, y: 0)); lineContext.addLine(to: CGPoint(x: width / 2, y: height)); lineContext.strokePath()
-        guard let lineImage = lineContext.makeImage(), let map = try? RegionMap(cgImage: mapImage), let compositor = try? ColoringCompositor(regionMap: map, lineArt: lineImage) else { fatalError("Unable to create demo compositor") }
-        return compositor
     }
 }

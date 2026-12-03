@@ -15,7 +15,8 @@ let package = Package(
                 .product(name: "ColoringCore", package: "ColoringCore"),
                 .product(name: "ColoringRenderer", package: "ColoringRenderer")
             ],
-            path: "ColorRewind"
+            path: "ColorRewind",
+            resources: [.copy("Resources")]
         )
     ]
 )

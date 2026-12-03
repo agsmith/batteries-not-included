@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "regions": [
+    {
+      "id": 1,
+      "area": 7936,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "colorable": false
+    },
+    {
+      "id": 2,
+      "area": 18455,
+      "x": 13,
+      "y": 13,
+      "width": 113,
+      "height": 230,
+      "colorable": true
+    },
+    {
+      "id": 3,
+      "area": 18225,
+      "x": 131,
+      "y": 13,
+      "width": 112,
+      "height": 230,
+      "colorable": true
+    },
+    {
+      "id": 4,
+      "area": 5987,
+      "x": 39,
+      "y": 63,
+      "width": 59,
+      "height": 129,
+      "colorable": true
+    },
+    {
+      "id": 5,
+      "area": 5987,
+      "x": 159,
+      "y": 63,
+      "width": 59,
+      "height": 129,
+      "colorable": true
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import UniformTypeIdentifiers
 import ColoringCore
 
 public enum ColoringRendererError: Error, Equatable {
@@ -101,5 +102,15 @@ public struct ColoringCompositor {
     private static func loadImage(at url: URL) throws -> CGImage {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { throw ColoringRendererError.cannotDecodeImage }
         return image
+    }
+}
+
+public enum PNGExporter {
+    public static func write(_ image: CGImage, to url: URL) throws {
+        guard let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else {
+            throw ColoringRendererError.cannotDecodeImage
+        }
+        CGImageDestinationAddImage(destination, image, nil)
+        guard CGImageDestinationFinalize(destination) else { throw ColoringRendererError.cannotDecodeImage }
     }
 }

@@ -36,9 +36,16 @@ struct ColoringWorkspaceView: View {
                 Text(package.manifest.title).font(.title2.weight(.semibold))
                 Text("Tap a region to color it").foregroundStyle(.secondary)
                 ColoringCanvasView(engine: $engine, compositor: compositor, colorableRegions: package.colorableRegionIDs, selectedColor: selectedColor).frame(minHeight: 320)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(Self.palette, id: \.self) { color in
+                            ColorSwatch(color: color.swiftUIColor, selected: selectedColor == color) { selectedColor = color }
+                        }
+                    }
+                    .padding(.horizontal, 2)
+                }
                 HStack {
-                    ColorSwatch(color: .pink, selected: selectedColor == RGBAColor(red: 236, green: 69, blue: 153)) { selectedColor = RGBAColor(red: 236, green: 69, blue: 153) }
-                    ColorSwatch(color: .cyan, selected: selectedColor == RGBAColor(red: 41, green: 197, blue: 220)) { selectedColor = RGBAColor(red: 41, green: 197, blue: 220) }
+                    Button("Reset view", systemImage: "arrow.counterclockwise") { NotificationCenter.default.post(name: .resetColoringCanvas, object: nil) }
                     Spacer()
                     Button("Undo") { _ = engine.undo() }.disabled(!engine.canUndo)
                     Button("Redo") { _ = engine.redo() }.disabled(!engine.canRedo)
@@ -54,6 +61,25 @@ struct ColoringWorkspaceView: View {
             .onChange(of: engine.document) { document in try? documentStore.save(document, to: progressURL) }
         }
     }
+
+    private static let palette: [RGBAColor] = [
+        RGBAColor(red: 236, green: 69, blue: 153),
+        RGBAColor(red: 244, green: 95, blue: 76),
+        RGBAColor(red: 255, green: 149, blue: 67),
+        RGBAColor(red: 255, green: 205, blue: 74),
+        RGBAColor(red: 132, green: 204, blue: 91),
+        RGBAColor(red: 42, green: 187, blue: 121),
+        RGBAColor(red: 41, green: 197, blue: 220),
+        RGBAColor(red: 68, green: 132, blue: 235),
+        RGBAColor(red: 105, green: 91, blue: 205),
+        RGBAColor(red: 179, green: 102, blue: 214),
+        RGBAColor(red: 245, green: 182, blue: 192),
+        RGBAColor(red: 188, green: 132, blue: 94),
+        RGBAColor(red: 118, green: 83, blue: 61),
+        RGBAColor(red: 38, green: 44, blue: 55),
+        RGBAColor(red: 156, green: 163, blue: 175),
+        RGBAColor(red: 250, green: 250, blue: 247)
+    ]
 
     private func exportPNG() {
         guard let image = try? compositor.image(fills: engine.document.fills) else { return }
@@ -76,20 +102,32 @@ private struct ColoringCanvasView: View {
     @State private var renderedImage: CGImage?
     @State private var zoom: CGFloat = 1
     @State private var offset: CGSize = .zero
+    @GestureState private var magnification: CGFloat = 1
+    @GestureState private var dragTranslation: CGSize = .zero
 
     var body: some View {
         GeometryReader { geometry in
             ZStack {
                 Color.white
                 if let renderedImage {
-                    Image(decorative: renderedImage, scale: 1, orientation: .up).resizable().aspectRatio(contentMode: .fit).scaleEffect(zoom).offset(offset)
+                    Image(decorative: renderedImage, scale: 1, orientation: .up)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .scaleEffect(zoom * magnification)
+                        .offset(x: offset.width + dragTranslation.width, y: offset.height + dragTranslation.height)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 18)).contentShape(Rectangle())
-            .gesture(MagnificationGesture().onChanged { zoom = min(max($0, 1), 4) })
-            .simultaneousGesture(DragGesture().onChanged { offset = $0.translation })
+            .gesture(MagnificationGesture().updating($magnification) { value, state, _ in state = value }.onEnded { value in
+                zoom = min(max(zoom * value, 1), 4)
+                if zoom == 1 { offset = .zero }
+            })
+            .simultaneousGesture(DragGesture().updating($dragTranslation) { value, state, _ in state = value.translation }.onEnded { value in
+                offset.width += value.translation.width
+                offset.height += value.translation.height
+            })
             .simultaneousGesture(SpatialTapGesture().onEnded { value in
-                let point = artworkPoint(for: value.location, in: geometry.size)
+                let point = artworkPoint(for: value.location, in: geometry.size, zoom: zoom, offset: offset)
                 guard let region = compositor.regionID(atArtworkPoint: point, colorableRegions: colorableRegions) else { return }
                 try? engine.fill(region: region, color: selectedColor)
                 renderedImage = try? compositor.image(fills: engine.document.fills)
@@ -97,15 +135,25 @@ private struct ColoringCanvasView: View {
             .accessibilityLabel("Coloring canvas")
             .onAppear { renderedImage = try? compositor.image(fills: engine.document.fills) }
             .onChange(of: engine.document) { document in renderedImage = try? compositor.image(fills: document.fills) }
+            .onReceive(NotificationCenter.default.publisher(for: .resetColoringCanvas)) { _ in
+                zoom = 1
+                offset = .zero
+            }
         }
     }
 
-    private func artworkPoint(for location: CGPoint, in size: CGSize) -> CGPoint {
+    private func artworkPoint(for location: CGPoint, in size: CGSize, zoom: CGFloat, offset: CGSize) -> CGPoint {
         let scale = min(size.width / CGFloat(compositor.regionMap.width), size.height / CGFloat(compositor.regionMap.height))
         let displayedSize = CGSize(width: CGFloat(compositor.regionMap.width) * scale, height: CGFloat(compositor.regionMap.height) * scale)
         let origin = CGPoint(x: (size.width - displayedSize.width) / 2, y: (size.height - displayedSize.height) / 2)
-        return CGPoint(x: (location.x - origin.x) / scale, y: (location.y - origin.y) / scale)
+        let canvasCenter = CGPoint(x: size.width / 2 + offset.width, y: size.height / 2 + offset.height)
+        let unscaled = CGPoint(x: canvasCenter.x + (location.x - canvasCenter.x) / zoom, y: canvasCenter.y + (location.y - canvasCenter.y) / zoom)
+        return CGPoint(x: (unscaled.x - origin.x) / scale, y: (unscaled.y - origin.y) / scale)
     }
+}
+
+private extension Notification.Name {
+    static let resetColoringCanvas = Notification.Name("ColorRewind.resetColoringCanvas")
 }
 
 private struct ColorSwatch: View {
@@ -114,5 +162,11 @@ private struct ColorSwatch: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) { Circle().fill(color).frame(width: 42, height: 42).overlay(Circle().stroke(.black, lineWidth: selected ? 3 : 0)) }.accessibilityLabel("Select color")
+    }
+}
+
+private extension RGBAColor {
+    var swiftUIColor: Color {
+        Color(red: Double(red) / 255, green: Double(green) / 255, blue: Double(blue) / 255, opacity: Double(alpha) / 255)
     }
 }

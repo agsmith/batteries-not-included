@@ -1,5 +1,5 @@
+import ImageIO
 import SwiftUI
-import UIKit
 import ColoringCore
 
 struct HomeView: View {
@@ -43,8 +43,8 @@ private struct ArtworkCard: View {
             RoundedRectangle(cornerRadius: 16)
                 .fill(Color(red: 0.96, green: 0.91, blue: 0.78))
                 .overlay {
-                    if let image = UIImage(contentsOfFile: package.lineArtURL.path) {
-                        Image(uiImage: image).resizable().scaledToFit().padding(10)
+                    if let image = thumbnail {
+                        image.resizable().scaledToFit().padding(10)
                     } else {
                         Image(systemName: iconName).font(.system(size: 40, weight: .light)).foregroundStyle(.black.opacity(0.7))
                     }
@@ -65,5 +65,10 @@ private struct ArtworkCard: View {
         case let id where id.contains("roller"): return "figure.skating"
         default: return "gamecontroller"
         }
+    }
+
+    private var thumbnail: Image? {
+        guard let source = CGImageSourceCreateWithURL(package.lineArtURL as CFURL, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+        return Image(decorative: image, scale: 1, orientation: .up)
     }
 }

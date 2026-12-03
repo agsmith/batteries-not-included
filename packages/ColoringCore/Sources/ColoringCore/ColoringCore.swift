@@ -2,6 +2,138 @@ import Foundation
 
 public typealias RegionID = UInt32
 
+public struct ArtworkManifest: Codable, Equatable, Sendable {
+    public struct Assets: Codable, Equatable, Sendable {
+        public let lineArt: String
+        public let regionMap: String
+        public let regions: String
+        public let thumbnail: String?
+        public let preview: String?
+
+        private enum CodingKeys: String, CodingKey {
+            case lineArt, regionMap, regions, thumbnail, preview
+        }
+
+        public init(lineArt: String, regionMap: String, regions: String, thumbnail: String? = nil, preview: String? = nil) {
+            self.lineArt = lineArt
+            self.regionMap = regionMap
+            self.regions = regions
+            self.thumbnail = thumbnail
+            self.preview = preview
+        }
+    }
+
+    public let schemaVersion: Int
+    public let artworkID: String
+    public let artworkVersion: Int
+    public let title: String
+    public let decade: String
+    public let difficulty: String
+    public let regionCount: Int
+    public let width: Int
+    public let height: Int
+    public let accessTier: String
+    public let assets: Assets
+
+    private enum CodingKeys: String, CodingKey {
+        case schemaVersion, artworkID = "artworkId", artworkVersion, title, decade, difficulty, regionCount, width, height, accessTier, assets
+    }
+
+    public init(schemaVersion: Int = 1, artworkID: String, artworkVersion: Int, title: String, decade: String, difficulty: String, regionCount: Int, width: Int, height: Int, accessTier: String, assets: Assets) {
+        self.schemaVersion = schemaVersion
+        self.artworkID = artworkID
+        self.artworkVersion = artworkVersion
+        self.title = title
+        self.decade = decade
+        self.difficulty = difficulty
+        self.regionCount = regionCount
+        self.width = width
+        self.height = height
+        self.accessTier = accessTier
+        self.assets = assets
+    }
+}
+
+public struct ArtworkRegion: Codable, Equatable, Sendable {
+    public let id: RegionID
+    public let area: Int
+    public let x: Int
+    public let y: Int
+    public let width: Int
+    public let height: Int
+    public let colorable: Bool
+}
+
+public struct ArtworkRegions: Codable, Equatable, Sendable {
+    public let schemaVersion: Int
+    public let regions: [ArtworkRegion]
+}
+
+public struct ArtworkPackage: Sendable {
+    public let rootURL: URL
+    public let manifest: ArtworkManifest
+    public let regions: ArtworkRegions
+    public let lineArtURL: URL
+    public let regionMapURL: URL
+
+    public var colorableRegionIDs: Set<RegionID> {
+        Set(regions.regions.filter(\.colorable).map(\.id))
+    }
+}
+
+public enum ArtworkPackageError: Error, Equatable {
+    case missingFile(String)
+    case unsafeAssetPath(String)
+    case invalidManifest
+    case invalidRegions
+    case unsupportedSchema(Int)
+}
+
+public enum ArtworkPackageLoader {
+    public static func load(from rootURL: URL, fileManager: FileManager = .default) throws -> ArtworkPackage {
+        let manifestURL = rootURL.appendingPathComponent("manifest.json", isDirectory: false)
+        let manifest: ArtworkManifest
+        do {
+            manifest = try JSONDecoder().decode(ArtworkManifest.self, from: Data(contentsOf: manifestURL))
+        } catch { throw ArtworkPackageError.invalidManifest }
+        guard manifest.schemaVersion == 1 else { throw ArtworkPackageError.unsupportedSchema(manifest.schemaVersion) }
+
+        let regionsURL = try safeAssetURL(manifest.assets.regions, rootURL: rootURL, fileManager: fileManager)
+        let lineArtURL = try safeAssetURL(manifest.assets.lineArt, rootURL: rootURL, fileManager: fileManager)
+        let regionMapURL = try safeAssetURL(manifest.assets.regionMap, rootURL: rootURL, fileManager: fileManager)
+        let regions: ArtworkRegions
+        do { regions = try JSONDecoder().decode(ArtworkRegions.self, from: Data(contentsOf: regionsURL)) }
+        catch { throw ArtworkPackageError.invalidRegions }
+        guard regions.schemaVersion == 1 else { throw ArtworkPackageError.unsupportedSchema(regions.schemaVersion) }
+        guard regions.regions.count == manifest.regionCount else { throw ArtworkPackageError.invalidRegions }
+        return ArtworkPackage(rootURL: rootURL, manifest: manifest, regions: regions, lineArtURL: lineArtURL, regionMapURL: regionMapURL)
+    }
+
+    private static func safeAssetURL(_ relativePath: String, rootURL: URL, fileManager: FileManager) throws -> URL {
+        guard !relativePath.hasPrefix("/") && !relativePath.split(separator: "/").contains("..") else {
+            throw ArtworkPackageError.unsafeAssetPath(relativePath)
+        }
+        let url = rootURL.appendingPathComponent(relativePath, isDirectory: false).standardizedFileURL
+        let root = rootURL.standardizedFileURL.path.hasSuffix("/") ? rootURL.standardizedFileURL.path : rootURL.standardizedFileURL.path + "/"
+        guard url.path.hasPrefix(root) else { throw ArtworkPackageError.unsafeAssetPath(relativePath) }
+        guard fileManager.fileExists(atPath: url.path) else { throw ArtworkPackageError.missingFile(relativePath) }
+        return url
+    }
+}
+
+public struct ColoringDocumentStore: Sendable {
+    public init() {}
+
+    public func save(_ document: ColoringDocument, to url: URL) throws {
+        let data = try JSONEncoder().encode(document)
+        try data.write(to: url, options: .atomic)
+    }
+
+    public func load(from url: URL) throws -> ColoringDocument {
+        try JSONDecoder().decode(ColoringDocument.self, from: Data(contentsOf: url))
+    }
+}
+
 public struct RGBAColor: Codable, Hashable, Sendable {
     public let red: UInt8
     public let green: UInt8
@@ -94,6 +226,9 @@ public struct ColoringEngine: Sendable {
         guard !validRegions.isEmpty else { return 0 }
         return Double(document.fills.keys.filter(validRegions.contains).count) / Double(validRegions.count)
     }
+
+    public var canUndo: Bool { !undoStack.isEmpty }
+    public var canRedo: Bool { !redoStack.isEmpty }
 
     private mutating func apply(_ operation: ColoringOperation) {
         if let color = operation.newColor { document.fills[operation.regionID] = color }

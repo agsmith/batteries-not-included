@@ -18,13 +18,19 @@ Color Rewind is an iOS/iPadOS coloring experience built around original nostalgi
 make test
 ```
 
+The SwiftUI vertical slice can be built independently with:
+
+```sh
+cd apps/ios && swift build
+```
+
 Python tests use Pillow and the standard library. Swift tests use Swift Package Manager. The current environment must have Swift 5.9+ and Python 3.9+.
 
 ## Phase 1 scope
 
-Included: artwork manifest/region/palette contracts, deterministic connected-component segmentation for grayscale line art, package validation, and the `ColoringCore` state model.
+Included: artwork manifest/region/palette contracts, deterministic connected-component segmentation for grayscale line art, package validation, the `ColoringCore` state model, local package loading, offline progress persistence, and a SwiftUI workspace shell.
 
-Not yet included: paid image generation, AWS infrastructure, subscriptions, analytics, production publishing, or a signed App Store build. Those come after the coloring proof is credible.
+Not yet included: production region-map compositing, paid image generation, AWS infrastructure, subscriptions, analytics, production publishing, or a signed App Store build. Those come after the coloring proof is credible.
 
 ## Design constraints
 

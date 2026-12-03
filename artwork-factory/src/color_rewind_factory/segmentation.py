@@ -105,3 +105,13 @@ def segment_artwork(image: Image.Image, minimum_region_area: int = 4) -> Segment
 def segment_file(path: Union[str, Path], minimum_region_area: int = 4) -> SegmentationResult:
     with Image.open(path) as image:
         return segment_artwork(image, minimum_region_area)
+
+
+def encode_region_map(result: SegmentationResult) -> Image.Image:
+    """Encode IDs as lossless big-endian RGBA bytes for the Swift renderer."""
+    pixels = bytearray(result.width * result.height * 4)
+    for y, row in enumerate(result.region_map):
+        for x, region_id in enumerate(row):
+            index = (y * result.width + x) * 4
+            pixels[index:index + 4] = int(region_id).to_bytes(4, "big", signed=False)
+    return Image.frombytes("RGBA", (result.width, result.height), bytes(pixels))

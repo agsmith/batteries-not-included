@@ -1,6 +1,6 @@
 from PIL import Image, ImageDraw
 
-from color_rewind_factory.segmentation import segment_artwork
+from color_rewind_factory.segmentation import encode_region_map, segment_artwork
 
 
 def test_enclosed_rectangle_creates_colorable_interior():
@@ -23,3 +23,11 @@ def test_tiny_regions_are_rejected():
     image = Image.new("L", (4, 4), 255)
     result = segment_artwork(image, minimum_region_area=20)
     assert result.regions == ()
+
+
+def test_region_map_encodes_ids_as_lossless_rgba():
+    image = Image.new("L", (3, 3), 255)
+    result = segment_artwork(image)
+    encoded = encode_region_map(result)
+    assert encoded.mode == "RGBA"
+    assert encoded.getpixel((1, 1)) == (0, 0, 0, 1)

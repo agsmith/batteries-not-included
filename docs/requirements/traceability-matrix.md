@@ -7,6 +7,8 @@
 | COL-007 | ColoringCore | Codable round-trip test | Implemented |
 | CAT-008 | ColoringCore | ArtworkPackageLoader test | Implemented for local packages |
 | USR-002 | ColoringCore | ColoringDocumentStore test | Implemented locally |
+| COL-001 | ColoringRenderer | region lookup tests | Implemented |
+| COL-003 | ColoringRenderer | immutable line-art compositor | Implemented |
 | USR-006 | app/renderer | export test | Planned |
 | GEN-008 | artwork-factory | segmentation fixture test | Implemented |
 | GEN-009 | artwork-factory | validation tests | Implemented |

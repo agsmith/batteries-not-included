@@ -18,4 +18,6 @@
 | CAT-004 | ColoringCore/app/catalog | catalog path and package validation test | Implemented |
 | NAV-001 | app/Home | simulator Home screen; NavigationLink manual acceptance | Implemented |
 | NAV-002 | app/Home + ColoringWorkspace | simulator card-to-workspace manual acceptance | Implemented |
+| COL-002 | ColoringWorkspace | Easy tap-to-fill and Advanced finger/Apple Pencil stroke manual acceptance | Implemented |
+| COL-004 | ColoringWorkspace | zoom and artwork-coordinate mapping; simulator manual acceptance | Implemented |
 | SUB-005 | app/entitlements | — | Planned |

@@ -11,6 +11,7 @@ struct ColoringWorkspaceView: View {
     @State private var selectedColor = RGBAColor(red: 236, green: 69, blue: 153)
     @State private var exportMessage: String?
     @State private var exportedURL: URL?
+    @State private var mode: ColoringMode = .easy
     private let compositor: ColoringCompositor
 
     init(package: ArtworkPackage) {
@@ -34,8 +35,12 @@ struct ColoringWorkspaceView: View {
         NavigationStack {
             VStack(spacing: 16) {
                 Text(package.manifest.title).font(.title2.weight(.semibold))
-                Text("Tap a region to color it").foregroundStyle(.secondary)
-                ColoringCanvasView(engine: $engine, compositor: compositor, colorableRegions: package.colorableRegionIDs, selectedColor: selectedColor).frame(minHeight: 320)
+                Picker("Coloring mode", selection: $mode) {
+                    ForEach(ColoringMode.allCases) { mode in Text(mode.title).tag(mode) }
+                }
+                .pickerStyle(.segmented)
+                Text(mode.instruction).font(.subheadline).foregroundStyle(.secondary)
+                ColoringCanvasView(engine: $engine, compositor: compositor, colorableRegions: package.colorableRegionIDs, selectedColor: selectedColor, mode: mode).frame(minHeight: 320)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 12) {
                         ForEach(Self.palette, id: \.self) { color in
@@ -94,45 +99,61 @@ struct ColoringWorkspaceView: View {
     }
 }
 
+private enum ColoringMode: String, CaseIterable, Identifiable {
+    case easy
+    case advanced
+
+    var id: Self { self }
+    var title: String { rawValue.capitalized }
+    var instruction: String {
+        switch self {
+        case .easy: return "Tap a region to fill it completely"
+        case .advanced: return "Draw with your finger or Apple Pencil"
+        }
+    }
+}
+
 private struct ColoringCanvasView: View {
     @Binding var engine: ColoringEngine
     let compositor: ColoringCompositor
     let colorableRegions: Set<RegionID>
     let selectedColor: RGBAColor
+    let mode: ColoringMode
     @State private var renderedImage: CGImage?
     @State private var zoom: CGFloat = 1
     @State private var offset: CGSize = .zero
     @GestureState private var magnification: CGFloat = 1
     @GestureState private var dragTranslation: CGSize = .zero
+    @State private var advancedRegionsThisStroke: Set<RegionID> = []
 
     var body: some View {
         GeometryReader { geometry in
-            ZStack {
-                Color.white
-                if let renderedImage {
-                    Image(decorative: renderedImage, scale: 1, orientation: .up)
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .scaleEffect(zoom * magnification)
-                        .offset(x: offset.width + dragTranslation.width, y: offset.height + dragTranslation.height)
+            Group {
+                if mode == .advanced {
+                    canvasContent(geometry)
+                        .gesture(DragGesture(minimumDistance: 0).onChanged { value in
+                            colorAdvanced(at: value.location, in: geometry.size)
+                        }.onEnded { _ in
+                            advancedRegionsThisStroke.removeAll()
+                        })
+                } else {
+                    canvasContent(geometry)
+                        .gesture(SpatialTapGesture().onEnded { value in
+                            colorEasy(at: value.location, in: geometry.size)
+                        })
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 18)).contentShape(Rectangle())
             .gesture(MagnificationGesture().updating($magnification) { value, state, _ in state = value }.onEnded { value in
                 zoom = min(max(zoom * value, 1), 4)
                 if zoom == 1 { offset = .zero }
             })
             .simultaneousGesture(DragGesture().updating($dragTranslation) { value, state, _ in state = value.translation }.onEnded { value in
-                offset.width += value.translation.width
-                offset.height += value.translation.height
+                if mode == .easy {
+                    offset.width += value.translation.width
+                    offset.height += value.translation.height
+                }
             })
-            .simultaneousGesture(SpatialTapGesture().onEnded { value in
-                let point = artworkPoint(for: value.location, in: geometry.size, zoom: zoom, offset: offset)
-                guard let region = compositor.regionID(atArtworkPoint: point, colorableRegions: colorableRegions) else { return }
-                try? engine.fill(region: region, color: selectedColor)
-                renderedImage = try? compositor.image(fills: engine.document.fills)
-            })
-            .accessibilityLabel("Coloring canvas")
+            .accessibilityLabel(mode == .easy ? "Easy coloring canvas" : "Advanced pencil coloring canvas")
             .onAppear { renderedImage = try? compositor.image(fills: engine.document.fills) }
             .onChange(of: engine.document) { document in renderedImage = try? compositor.image(fills: document.fills) }
             .onReceive(NotificationCenter.default.publisher(for: .resetColoringCanvas)) { _ in
@@ -140,6 +161,42 @@ private struct ColoringCanvasView: View {
                 offset = .zero
             }
         }
+    }
+
+    private func canvasContent(_ geometry: GeometryProxy) -> some View {
+        ZStack {
+            Color.white
+            if let renderedImage {
+                Image(decorative: renderedImage, scale: 1, orientation: .up)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .scaleEffect(zoom * magnification)
+                    .offset(
+                        x: offset.width + (mode == .easy ? dragTranslation.width : 0),
+                        y: offset.height + (mode == .easy ? dragTranslation.height : 0)
+                    )
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .contentShape(Rectangle())
+    }
+
+    private func colorEasy(at location: CGPoint, in size: CGSize) {
+        guard let region = region(at: location, in: size) else { return }
+        try? engine.fill(region: region, color: selectedColor)
+        renderedImage = try? compositor.image(fills: engine.document.fills)
+    }
+
+    private func colorAdvanced(at location: CGPoint, in size: CGSize) {
+        guard let region = region(at: location, in: size), !advancedRegionsThisStroke.contains(region) else { return }
+        advancedRegionsThisStroke.insert(region)
+        try? engine.fill(region: region, color: selectedColor)
+        renderedImage = try? compositor.image(fills: engine.document.fills)
+    }
+
+    private func region(at location: CGPoint, in size: CGSize) -> RegionID? {
+        let point = artworkPoint(for: location, in: size, zoom: zoom, offset: offset)
+        return compositor.regionID(atArtworkPoint: point, colorableRegions: colorableRegions)
     }
 
     private func artworkPoint(for location: CGPoint, in size: CGSize, zoom: CGFloat, offset: CGSize) -> CGPoint {

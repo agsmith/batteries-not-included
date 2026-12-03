@@ -14,7 +14,8 @@ struct ColoringWorkspaceView: View {
     private let compositor: ColoringCompositor
 
     init() {
-        guard let root = Bundle.main.url(forResource: "arcade-1985-001", withExtension: nil, subdirectory: "Artwork"),
+        guard let manifestURL = Bundle.main.url(forResource: "manifest", withExtension: "json"),
+              let root = Optional(manifestURL.deletingLastPathComponent()),
               let package = try? ArtworkPackageLoader.load(from: root),
               let compositor = try? ColoringCompositor(regionMapURL: package.regionMapURL, lineArtURL: package.lineArtURL) else {
             fatalError("Bundled artwork package is invalid")

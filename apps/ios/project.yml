@@ -17,8 +17,15 @@ targets:
       - path: ColorRewind
         excludes:
           - Resources
-    resources:
-      - path: ColorRewind/Resources
+      - path: ColorRewind/Resources/Artwork/arcade-1985-001/line-art.png
+        buildPhase: resources
+      - path: ColorRewind/Resources/Artwork/arcade-1985-001/region-map.png
+        buildPhase: resources
+      - path: ColorRewind/Resources/Artwork/arcade-1985-001/regions.json
+        buildPhase: resources
+      - path: ColorRewind/Resources/Artwork/arcade-1985-001/manifest.json
+        buildPhase: resources
+        buildPhase: resources
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.batteriesnotincluded.colorrewind
       SWIFT_VERSION: "5.9"

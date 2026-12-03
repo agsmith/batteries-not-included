@@ -7,18 +7,26 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0741D2CCC382B0402001ED20 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = E9E85146FB3BE43AD145B0DE /* manifest.json */; };
 		0CC81286FEEEEBAFAD053EC5 /* ColoringCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7E21096871F057123F020414 /* ColoringCore */; };
 		4BDE767BE87F732258C89BC4 /* ColoringWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */; };
 		62D1A79D483D65E085DF42E8 /* ColorRewindApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D919572219F4EA7798DEF19A /* ColorRewindApp.swift */; };
 		93D0ECBE3F4A6F6F6E46257A /* ColoringRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = FF95A7482DC6058C3525809D /* ColoringRenderer */; };
+		C8916454E21A2B610B50A5F7 /* line-art.png in Resources */ = {isa = PBXBuildFile; fileRef = 99165A4D76A4F8799019FAD4 /* line-art.png */; };
+		F049A4AB86ECAA58F15739DD /* regions.json in Resources */ = {isa = PBXBuildFile; fileRef = 47E76D20908480C6ECEA4631 /* regions.json */; };
+		FACE05DACBE02539E4C48FD4 /* region-map.png in Resources */ = {isa = PBXBuildFile; fileRef = 8FB821CA173332A860A7DA59 /* region-map.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		0443ACE14D81A4921E4AEBFB /* ColorRewind.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ColorRewind.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		47E76D20908480C6ECEA4631 /* regions.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = regions.json; sourceTree = "<group>"; };
 		4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColoringWorkspaceView.swift; sourceTree = "<group>"; };
 		534496FB74078F52B84D14B4 /* ColoringCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ColoringCore; path = ../../packages/ColoringCore; sourceTree = SOURCE_ROOT; };
+		8FB821CA173332A860A7DA59 /* region-map.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "region-map.png"; sourceTree = "<group>"; };
 		94AD2D60D4BDD366C1AC190B /* ColoringRenderer */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ColoringRenderer; path = ../../packages/ColoringRenderer; sourceTree = SOURCE_ROOT; };
+		99165A4D76A4F8799019FAD4 /* line-art.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "line-art.png"; sourceTree = "<group>"; };
 		D919572219F4EA7798DEF19A /* ColorRewindApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorRewindApp.swift; sourceTree = "<group>"; };
+		E9E85146FB3BE43AD145B0DE /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -40,6 +48,18 @@
 				4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */,
 			);
 			path = Coloring;
+			sourceTree = "<group>";
+		};
+		51324EA643DCEE57927F9846 /* arcade-1985-001 */ = {
+			isa = PBXGroup;
+			children = (
+				99165A4D76A4F8799019FAD4 /* line-art.png */,
+				E9E85146FB3BE43AD145B0DE /* manifest.json */,
+				8FB821CA173332A860A7DA59 /* region-map.png */,
+				47E76D20908480C6ECEA4631 /* regions.json */,
+			);
+			name = "arcade-1985-001";
+			path = "ColorRewind/Resources/Artwork/arcade-1985-001";
 			sourceTree = "<group>";
 		};
 		56F96406FA6E6CB5C15E58D6 /* Products */ = {
@@ -78,6 +98,7 @@
 		CC53FC1313BE74FB950448AA = {
 			isa = PBXGroup;
 			children = (
+				51324EA643DCEE57927F9846 /* arcade-1985-001 */,
 				8EB9838E259F75A4035A6F5A /* ColorRewind */,
 				EE3C430859556DCFFC744646 /* Packages */,
 				56F96406FA6E6CB5C15E58D6 /* Products */,
@@ -101,6 +122,7 @@
 			buildConfigurationList = 4080639A0CF5059D888ADDFF /* Build configuration list for PBXNativeTarget "ColorRewind" */;
 			buildPhases = (
 				B363A809BA62B5A9DD07B013 /* Sources */,
+				5BBD5A0B344B8AF9503F2193 /* Resources */,
 				9244D7BECD78FC437529765F /* Frameworks */,
 			);
 			buildRules = (
@@ -152,6 +174,20 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5BBD5A0B344B8AF9503F2193 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C8916454E21A2B610B50A5F7 /* line-art.png in Resources */,
+				0741D2CCC382B0402001ED20 /* manifest.json in Resources */,
+				FACE05DACBE02539E4C48FD4 /* region-map.png in Resources */,
+				F049A4AB86ECAA58F15739DD /* regions.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		B363A809BA62B5A9DD07B013 /* Sources */ = {

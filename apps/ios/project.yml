@@ -24,6 +24,10 @@ targets:
       SWIFT_VERSION: "5.9"
       TARGETED_DEVICE_FAMILY: "1,2"
       GENERATE_INFOPLIST_FILE: YES
+      DEVELOPMENT_TEAM: ""
+      CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]: NO
+      CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]: NO
+      CODE_SIGN_IDENTITY[sdk=iphonesimulator*]: ""
     dependencies:
       - package: ColoringCore
       - package: ColoringRenderer

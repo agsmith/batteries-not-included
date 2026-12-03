@@ -40,6 +40,8 @@ xcodebuild -project apps/ios/ColorRewind.xcodeproj -scheme ColorRewind \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
+The simulator configuration is intentionally unsigned. Selecting an Apple development team is only required when deploying to a physical iPhone or iPad.
+
 Python tests use Pillow and the standard library. Swift tests use Swift Package Manager. The current environment must have Swift 5.9+ and Python 3.9+.
 
 ## Phase 1 scope

@@ -103,6 +103,9 @@ public struct ColoringCompositor {
             throw ColoringRendererError.cannotDecodeImage
         }
         compositingContext.draw(output, in: CGRect(x: 0, y: 0, width: regionMap.width, height: regionMap.height))
+        // Generated line art may be an opaque white-background PNG. Multiply
+        // preserves the fill beneath white while retaining black outlines.
+        compositingContext.setBlendMode(.multiply)
         compositingContext.draw(lineArt, in: CGRect(x: 0, y: 0, width: regionMap.width, height: regionMap.height))
         guard let finalImage = compositingContext.makeImage() else { throw ColoringRendererError.cannotDecodeImage }
         return finalImage

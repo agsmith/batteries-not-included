@@ -18,6 +18,7 @@
 
 /* Begin PBXFileReference section */
 		0443ACE14D81A4921E4AEBFB /* ColorRewind.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ColorRewind.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4B0FF0E4610EEB0128C469D2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColoringWorkspaceView.swift; sourceTree = "<group>"; };
 		534496FB74078F52B84D14B4 /* ColoringCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ColoringCore; path = ../../packages/ColoringCore; sourceTree = SOURCE_ROOT; };
 		926203CA6DDD179AA1BB771B /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
@@ -77,6 +78,7 @@
 		8EB9838E259F75A4035A6F5A /* ColorRewind */ = {
 			isa = PBXGroup;
 			children = (
+				4B0FF0E4610EEB0128C469D2 /* Info.plist */,
 				A0B4DA80FC7247DFC8AA535A /* App */,
 				57DC5C0A7A0E31869F4B430F /* Features */,
 			);
@@ -215,8 +217,8 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
 				DEVELOPMENT_TEAM = "";
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_ARTWORK_CATALOG_URL = "https://dzh38riclp3e8.cloudfront.net/catalog.json";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ColorRewind/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -357,8 +359,8 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
 				DEVELOPMENT_TEAM = "";
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_ARTWORK_CATALOG_URL = "https://dzh38riclp3e8.cloudfront.net/catalog.json";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ColorRewind/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

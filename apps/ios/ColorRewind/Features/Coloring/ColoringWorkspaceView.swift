@@ -269,12 +269,12 @@ private struct TwoFingerPanCapture: UIViewRepresentable {
         var onPan: ((CGSize) -> Void)?
         private var panGesture: UIPanGestureRecognizer?
 
-        override func didMoveToSuperview() {
-            super.didMoveToSuperview()
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
             if let panGesture, let host = panGesture.view {
                 host.removeGestureRecognizer(panGesture)
             }
-            guard let host = superview else { return }
+            guard let host = window else { return }
             let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
             panGesture.minimumNumberOfTouches = 2
             panGesture.maximumNumberOfTouches = 2
@@ -294,6 +294,12 @@ private struct TwoFingerPanCapture: UIViewRepresentable {
             let translation = gesture.translation(in: gesture.view)
             gesture.setTranslation(.zero, in: gesture.view)
             onPan?(CGSize(width: translation.x, height: translation.y))
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            guard let window else { return false }
+            let point = touch.location(in: window)
+            return window.convert(bounds, from: self).contains(point)
         }
 
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {

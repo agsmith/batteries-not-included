@@ -8,7 +8,7 @@
 - Build: `1`
 - Primary category: `Entertainment`
 - Secondary category: `Lifestyle`
-- Suggested age rating: `4+` (verify in App Store Connect)
+- Suggested age rating: `4+` (saved in App Store Connect)
 
 ## Store copy
 
@@ -47,12 +47,12 @@
 
 ## Required before submission
 
-- Support URL: replace with a public Color Rewind support page.
-- Privacy Policy URL: publish a privacy policy and add its public URL.
+- Support URL: `https://dzh38riclp3e8.cloudfront.net/app-store/support.html`
+- Privacy Policy URL: `https://dzh38riclp3e8.cloudfront.net/app-store/privacy.html`
 - Marketing URL: optional; use the product landing page if available.
 - Screenshots: capture current Home, Tap & Fill, Crayon, palette, zoomed view, and export/progress states for iPhone and iPad sizes required by App Store Connect.
 - Review contact: provide the account holder’s name, phone number, and email in App Store Connect.
-- Pricing and availability: choose Free and select launch territories.
+- Pricing and availability: Free (`$0.00`) in all 175 countries or regions, available on app release.
 - In-app purchases: none in v1 unless monetization is added before submission.
 
 ## Screenshot captions

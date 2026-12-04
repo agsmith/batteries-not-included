@@ -1,0 +1,40 @@
+name: Generate and publish daily artwork
+
+on:
+  schedule:
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::739444271939:role/ColorRewindGitHubArtworkPublisher
+          aws-region: us-east-1
+
+      - name: Install artwork factory
+        run: pip install ./artwork-factory
+
+      - name: Restore existing artwork catalog
+        run: aws s3 sync s3://color-rewind-artwork-739444271939 content
+
+      - name: Generate daily artwork package
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python artwork-factory/scripts/generate_daily_artwork.py
+
+      - name: Publish catalog and packages
+        run: ./scripts/publish-artwork.sh s3://color-rewind-artwork-739444271939

@@ -17,16 +17,14 @@ targets:
       - path: ColorRewind
         excludes:
           - Resources
-      - path: ColorRewind/Resources/Artwork
-        type: folder
-        buildPhase: resources
-      - path: ColorRewind/Resources/catalog.json
+      - path: ColorRewind/Resources/Assets.xcassets
         buildPhase: resources
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.batteriesnotincluded.colorrewind
       SWIFT_VERSION: "5.9"
       TARGETED_DEVICE_FAMILY: "1,2"
       GENERATE_INFOPLIST_FILE: YES
+      ARTWORK_CATALOG_URL: "https://dzh38riclp3e8.cloudfront.net/catalog.json"
       DEVELOPMENT_TEAM: ""
       CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]: NO
       CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]: NO

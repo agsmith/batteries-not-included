@@ -22,7 +22,7 @@ final class ColoringRendererTests: XCTestCase {
 
     func testCheckedInArtworkPackageDecodesFromPNGFiles() throws {
         let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let artwork = repo.appendingPathComponent("apps/ios/ColorRewind/Resources/Artwork/arcade-1985-001")
+        let artwork = repo.appendingPathComponent("content/Artwork/arcade-1985-001")
         let map = try RegionMap(contentsOf: artwork.appendingPathComponent("region-map.png"))
         _ = try ColoringCompositor(regionMap: map, lineArt: Self.loadImage(at: artwork.appendingPathComponent("line-art.png")))
     }

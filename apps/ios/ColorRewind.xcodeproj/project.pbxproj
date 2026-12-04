@@ -8,22 +8,22 @@
 
 /* Begin PBXBuildFile section */
 		0CC81286FEEEEBAFAD053EC5 /* ColoringCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7E21096871F057123F020414 /* ColoringCore */; };
+		3DA4918DE497B5F3A33963B8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B4A24E368962587B49908CEA /* Assets.xcassets */; };
 		4BDE767BE87F732258C89BC4 /* ColoringWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */; };
-		5B32C6630D17097A1D794F8D /* catalog.json in Resources */ = {isa = PBXBuildFile; fileRef = 60E1C14C723E9398E47FB85C /* catalog.json */; };
 		62D1A79D483D65E085DF42E8 /* ColorRewindApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D919572219F4EA7798DEF19A /* ColorRewindApp.swift */; };
 		7FAE86891A4E4D608BD05991 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 926203CA6DDD179AA1BB771B /* HomeView.swift */; };
+		80D72AFFD58505D5686949F6 /* ArtworkLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F425CEE618F666222004D3 /* ArtworkLibrary.swift */; };
 		93D0ECBE3F4A6F6F6E46257A /* ColoringRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = FF95A7482DC6058C3525809D /* ColoringRenderer */; };
-		A0FDE83E6FF2712C640D267F /* Artwork in Resources */ = {isa = PBXBuildFile; fileRef = 18069F1E1D98C4B83E151582 /* Artwork */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		0443ACE14D81A4921E4AEBFB /* ColorRewind.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ColorRewind.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		18069F1E1D98C4B83E151582 /* Artwork */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Artwork; path = ColorRewind/Resources/Artwork; sourceTree = SOURCE_ROOT; };
 		4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColoringWorkspaceView.swift; sourceTree = "<group>"; };
 		534496FB74078F52B84D14B4 /* ColoringCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ColoringCore; path = ../../packages/ColoringCore; sourceTree = SOURCE_ROOT; };
-		60E1C14C723E9398E47FB85C /* catalog.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = catalog.json; sourceTree = "<group>"; };
 		926203CA6DDD179AA1BB771B /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		94AD2D60D4BDD366C1AC190B /* ColoringRenderer */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ColoringRenderer; path = ../../packages/ColoringRenderer; sourceTree = SOURCE_ROOT; };
+		A2F425CEE618F666222004D3 /* ArtworkLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkLibrary.swift; sourceTree = "<group>"; };
+		B4A24E368962587B49908CEA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D919572219F4EA7798DEF19A /* ColorRewindApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorRewindApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -51,7 +51,7 @@
 		2C01807051D10B7F2B332FCC /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				60E1C14C723E9398E47FB85C /* catalog.json */,
+				B4A24E368962587B49908CEA /* Assets.xcassets */,
 			);
 			name = Resources;
 			path = ColorRewind/Resources;
@@ -94,6 +94,7 @@
 		B0ED29605EE9B5FE4A1970C4 /* Home */ = {
 			isa = PBXGroup;
 			children = (
+				A2F425CEE618F666222004D3 /* ArtworkLibrary.swift */,
 				926203CA6DDD179AA1BB771B /* HomeView.swift */,
 			);
 			path = Home;
@@ -102,7 +103,6 @@
 		CC53FC1313BE74FB950448AA = {
 			isa = PBXGroup;
 			children = (
-				18069F1E1D98C4B83E151582 /* Artwork */,
 				8EB9838E259F75A4035A6F5A /* ColorRewind */,
 				EE3C430859556DCFFC744646 /* Packages */,
 				2C01807051D10B7F2B332FCC /* Resources */,
@@ -185,8 +185,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A0FDE83E6FF2712C640D267F /* Artwork in Resources */,
-				5B32C6630D17097A1D794F8D /* catalog.json in Resources */,
+				3DA4918DE497B5F3A33963B8 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -197,6 +196,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				80D72AFFD58505D5686949F6 /* ArtworkLibrary.swift in Sources */,
 				62D1A79D483D65E085DF42E8 /* ColorRewindApp.swift in Sources */,
 				4BDE767BE87F732258C89BC4 /* ColoringWorkspaceView.swift in Sources */,
 				7FAE86891A4E4D608BD05991 /* HomeView.swift in Sources */,
@@ -209,6 +209,7 @@
 		259A5D9FF50CDAE639B07D43 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ARTWORK_CATALOG_URL = "https://dzh38riclp3e8.cloudfront.net/catalog.json";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
 				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
@@ -350,6 +351,7 @@
 		EC26BA0C9AA60AA3D798C51C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ARTWORK_CATALOG_URL = "https://dzh38riclp3e8.cloudfront.net/catalog.json";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
 				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;

@@ -1,17 +1,8 @@
-import ImageIO
 import SwiftUI
 import ColoringCore
 
 struct HomeView: View {
-    private let packages: [ArtworkPackage]
-
-    init() {
-        if let catalogURL = Bundle.main.url(forResource: "catalog", withExtension: "json"), let packages = try? ArtworkCatalogLoader.load(from: catalogURL) {
-            self.packages = packages
-        } else {
-            self.packages = []
-        }
-    }
+    @StateObject private var library = ArtworkLibrary()
 
     var body: some View {
         NavigationStack {
@@ -21,16 +12,27 @@ struct HomeView: View {
                         Text("Color Rewind").font(.largeTitle.weight(.bold))
                         Text("Good times. Great colors.").font(.title3).foregroundStyle(.secondary)
                     }
-                    Text("Today's memories").font(.title2.weight(.semibold))
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: 16)], spacing: 16) {
-                        ForEach(packages, id: \.manifest.artworkID) { package in
-                            NavigationLink { ColoringWorkspaceView(package: package) } label: { ArtworkCard(package: package) }.buttonStyle(.plain)
+                    if library.isLoading {
+                        ProgressView("Loading artwork…")
+                            .frame(maxWidth: .infinity, minHeight: 180)
+                    } else if library.packages.isEmpty {
+                        Text(library.errorMessage ?? "No artwork is available yet.")
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, minHeight: 180)
+                    } else {
+                        Text("Today's memories").font(.title2.weight(.semibold))
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: 16)], spacing: 16) {
+                            ForEach(library.packages, id: \.manifest.artworkID) { package in
+                                NavigationLink { ColoringWorkspaceView(package: package) } label: { ArtworkCard(package: package) }.buttonStyle(.plain)
+                            }
                         }
                     }
                 }
                 .padding()
             }
             .navigationTitle("Home")
+            .task { await library.loadIfNeeded() }
+            .refreshable { await library.refresh() }
         }
     }
 }

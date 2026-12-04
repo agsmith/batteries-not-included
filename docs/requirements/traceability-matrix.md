@@ -16,10 +16,12 @@
 | SEC-005 | artwork-factory | dimension/format validation tests | Implemented |
 | CAT-001 | app/catalog | catalog loader test; simulator Home screen | Implemented |
 | CAT-004 | ColoringCore/app/catalog | catalog path and package validation test | Implemented |
+| CAT-009 | app/ArtworkLibrary + S3/CloudFront | remote catalog download, package cache, and offline fallback | Implemented |
 | NAV-001 | app/Home | simulator Home screen; NavigationLink manual acceptance | Implemented |
 | NAV-002 | app/Home + ColoringWorkspace | simulator card-to-workspace manual acceptance | Implemented |
 | COL-002 | ColoringWorkspace | Easy tap-to-fill and Advanced finger/Apple Pencil stroke manual acceptance | Implemented |
 | COL-004 | ColoringWorkspace | zoom and artwork-coordinate mapping; simulator manual acceptance | Implemented |
 | COL-005 | ColoringWorkspace | full-screen artwork with draggable floating palette | Implemented |
 | COL-008 | ColoringRenderer | crayon stroke compositing clipped to initial region test | Implemented; stroke history persistence remains planned |
+| GEN-010 | GitHub Actions + S3/CloudFront | daily generation, packaging, and publish workflow | Implemented; requires `OPENAI_API_KEY` repository secret |
 | SUB-005 | app/entitlements | — | Planned |

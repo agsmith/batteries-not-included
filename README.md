@@ -12,7 +12,9 @@ Color Rewind is an iOS/iPadOS coloring experience built around original nostalgi
 - `artwork-factory/source-artwork` — original generated line-art sources used to build the bundled packages.
 - `contracts` — JSON Schemas shared by Python and Swift implementations.
 - `docs` — requirements, architecture, and decisions.
-- `apps/ios` — SwiftUI application target, bundled artwork catalog, and offline coloring workspace.
+- `apps/ios` — SwiftUI application target, remote artwork client, cached content library, and offline coloring workspace.
+- `content` — publishable artwork catalog and packages served through S3/CloudFront; not bundled into the app.
+- `infra/artwork-delivery` — Terraform for the private S3 bucket, CloudFront distribution, and GitHub Actions publisher role.
 
 ## Quick start
 
@@ -41,9 +43,10 @@ xcodebuild -project apps/ios/ColorRewind.xcodeproj -scheme ColorRewind \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
-The app launches into a Home library backed by `apps/ios/ColorRewind/Resources/catalog.json`.
-Each catalog entry references a versioned artwork package under `Resources/Artwork`; selecting a
-card opens the existing offline coloring workspace.
+The app launches into a Home library backed by the `ARTWORK_CATALOG_URL` CloudFront endpoint.
+The catalog and versioned packages are downloaded on demand into Application Support and validated
+before use, so new artwork can ship without an app release. The initial packages live under
+`content/` and are published with `scripts/publish-artwork.sh`.
 
 The simulator configuration is intentionally unsigned. Selecting an Apple development team is only required when deploying to a physical iPhone or iPad.
 
@@ -51,9 +54,9 @@ Python tests use Pillow and the standard library. Swift tests use Swift Package 
 
 ## Phase 1 scope
 
-Included: artwork manifest/region/palette contracts, deterministic connected-component segmentation for grayscale line art, lossless RGBA region-map encoding/decoding, package and catalog validation, the `ColoringCore` state model, a bundled offline artwork library, offline progress persistence, and a SwiftUI coloring workspace.
+Included: artwork manifest/region/palette contracts, deterministic connected-component segmentation for grayscale line art, lossless RGBA region-map encoding/decoding, package and catalog validation, the `ColoringCore` state model, an external S3/CloudFront artwork library with offline caching, offline progress persistence, and a SwiftUI coloring workspace.
 
-Not yet included: production region-map compositing, paid image generation, AWS infrastructure, subscriptions, analytics, production publishing, or a signed App Store build. Those come after the coloring proof is credible.
+Not yet included: production region-map compositing, subscriptions, analytics, production ad mediation, or a signed App Store build.
 
 ## Design constraints
 

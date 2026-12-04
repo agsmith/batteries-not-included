@@ -12,3 +12,8 @@ build/
 .env
 *.xcuserstate
 *.xcuserdatad/
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+outputs/

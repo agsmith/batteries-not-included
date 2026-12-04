@@ -2,6 +2,9 @@ import CoreGraphics
 import SwiftUI
 import ColoringCore
 import ColoringRenderer
+#if canImport(UIKit)
+import UIKit
+#endif
 
 struct ColoringWorkspaceView: View {
     @Environment(\.dismiss) private var dismiss
@@ -191,6 +194,13 @@ private struct ColoringCanvasView: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .contentShape(Rectangle())
+        .background {
+            TwoFingerPanCapture { translation in
+                guard mode == .advanced else { return }
+                offset.width += translation.width
+                offset.height += translation.height
+            }
+        }
     }
 
     private func colorEasy(at location: CGPoint, in size: CGSize) {
@@ -240,6 +250,64 @@ private struct ColoringCanvasView: View {
         return CGPoint(x: (unscaled.x - origin.x) / scale, y: (unscaled.y - origin.y) / scale)
     }
 }
+
+#if canImport(UIKit)
+private struct TwoFingerPanCapture: UIViewRepresentable {
+    let onPan: (CGSize) -> Void
+
+    func makeUIView(context: Context) -> CaptureView {
+        let view = CaptureView()
+        view.onPan = onPan
+        return view
+    }
+
+    func updateUIView(_ uiView: CaptureView, context: Context) {
+        uiView.onPan = onPan
+    }
+
+    final class CaptureView: UIView, UIGestureRecognizerDelegate {
+        var onPan: ((CGSize) -> Void)?
+        private var panGesture: UIPanGestureRecognizer?
+
+        override func didMoveToSuperview() {
+            super.didMoveToSuperview()
+            if let panGesture, let host = panGesture.view {
+                host.removeGestureRecognizer(panGesture)
+            }
+            guard let host = superview else { return }
+            let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
+            panGesture.minimumNumberOfTouches = 2
+            panGesture.maximumNumberOfTouches = 2
+            panGesture.cancelsTouchesInView = false
+            panGesture.delegate = self
+            host.addGestureRecognizer(panGesture)
+            self.panGesture = panGesture
+        }
+
+        deinit {
+            if let panGesture, let host = panGesture.view {
+                host.removeGestureRecognizer(panGesture)
+            }
+        }
+
+        @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
+            let translation = gesture.translation(in: gesture.view)
+            gesture.setTranslation(.zero, in: gesture.view)
+            onPan?(CGSize(width: translation.x, height: translation.y))
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+            true
+        }
+    }
+}
+#else
+private struct TwoFingerPanCapture: View {
+    let onPan: (CGSize) -> Void
+
+    var body: some View { Color.clear }
+}
+#endif
 
 private extension Notification.Name {
     static let resetColoringCanvas = Notification.Name("ColorRewind.resetColoringCanvas")

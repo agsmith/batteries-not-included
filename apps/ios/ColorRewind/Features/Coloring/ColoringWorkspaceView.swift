@@ -143,19 +143,19 @@ private struct ColoringCanvasView: View {
             Group {
                 if mode == .advanced {
                     canvasContent(geometry)
-                        .gesture(DragGesture(minimumDistance: 0).onChanged { value in
+                        .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { value in
                             colorAdvanced(at: value.location, in: geometry.size)
                         }.onEnded { _ in
                             finishAdvancedStroke()
                         })
                 } else {
                     canvasContent(geometry)
-                        .gesture(SpatialTapGesture().onEnded { value in
+                        .simultaneousGesture(SpatialTapGesture().onEnded { value in
                             colorEasy(at: value.location, in: geometry.size)
                         })
                 }
             }
-            .gesture(MagnificationGesture().updating($magnification) { value, state, _ in state = value }.onEnded { value in
+            .simultaneousGesture(MagnificationGesture().updating($magnification) { value, state, _ in state = value }.onEnded { value in
                 zoom = min(max(zoom * value, 1), 4)
                 if zoom == 1 { offset = .zero }
             })
@@ -285,7 +285,7 @@ private struct FloatingColorPalette: View {
             .font(.caption.weight(.semibold))
         }
         .padding(12)
-        .frame(maxWidth: min(bounds.width - 24, 470))
+        .frame(maxWidth: max(1, min(max(bounds.width - 24, 1), 470)))
         .background(.regularMaterial)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: .black.opacity(0.2), radius: 12, y: 5)

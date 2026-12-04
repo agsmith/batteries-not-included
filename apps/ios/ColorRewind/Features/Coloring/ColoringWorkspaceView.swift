@@ -17,6 +17,7 @@ struct ColoringWorkspaceView: View {
     @State private var exportedURL: URL?
     @State private var mode: ColoringMode = .easy
     @State private var paletteOffset: CGSize = .zero
+    @State private var showResetConfirmation = false
     private let compositor: ColoringCompositor
 
     init(package: ArtworkPackage) {
@@ -70,6 +71,7 @@ struct ColoringWorkspaceView: View {
                     onUndo: { _ = engine.undo() },
                     onRedo: { _ = engine.redo() },
                     onResetView: { NotificationCenter.default.post(name: .resetColoringCanvas, object: nil) },
+                    onResetColoring: { showResetConfirmation = true },
                     onExport: exportPNG
                 )
                 .position(x: geometry.size.width / 2 + paletteOffset.width, y: geometry.size.height - 94 + paletteOffset.height)
@@ -78,6 +80,15 @@ struct ColoringWorkspaceView: View {
             .onChange(of: engine.document) { document in try? documentStore.save(document, to: progressURL) }
         }
         .navigationBarBackButtonHidden(true)
+        .confirmationDialog("Reset this coloring?", isPresented: $showResetConfirmation, titleVisibility: .visible) {
+            Button("Reset Coloring", role: .destructive) {
+                engine.reset()
+                NotificationCenter.default.post(name: .resetColoringCanvas, object: nil)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("All colors and pencil strokes will be removed from this picture.")
+        }
     }
 
     private static let palette: [RGBAColor] = [
@@ -174,6 +185,10 @@ private struct ColoringCanvasView: View {
             .onReceive(NotificationCenter.default.publisher(for: .resetColoringCanvas)) { _ in
                 zoom = 1
                 offset = .zero
+                activeStrokeRegion = nil
+                activeStrokePoints.removeAll()
+                crayonStrokes.removeAll()
+                refreshImage()
             }
         }
     }
@@ -336,6 +351,7 @@ private struct FloatingColorPalette: View {
     let onUndo: () -> Void
     let onRedo: () -> Void
     let onResetView: () -> Void
+    let onResetColoring: () -> Void
     let onExport: () -> Void
     @GestureState private var dragTranslation: CGSize = .zero
 
@@ -360,6 +376,7 @@ private struct FloatingColorPalette: View {
                 Button("Undo", systemImage: "arrow.uturn.backward", action: onUndo).disabled(!canUndo)
                 Button("Redo", systemImage: "arrow.uturn.forward", action: onRedo).disabled(!canRedo)
                 Button("Reset view", systemImage: "arrow.counterclockwise", action: onResetView)
+                Button("Reset coloring", systemImage: "trash", role: .destructive, action: onResetColoring)
                 Button("Export", systemImage: "square.and.arrow.down", action: onExport)
             }
             .font(.caption.weight(.semibold))

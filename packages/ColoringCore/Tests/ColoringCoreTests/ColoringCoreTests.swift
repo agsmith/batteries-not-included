@@ -24,6 +24,17 @@ final class ColoringCoreTests: XCTestCase {
         XCTAssertFalse(engine.redo())
     }
 
+    func testResetClearsAllFills() throws {
+        var engine = ColoringEngine(artworkID: "test", artworkVersion: 1, validRegions: [1, 2, 3])
+        try engine.fill(region: 1, color: red)
+        try engine.fill(region: 2, color: blue)
+
+        engine.reset()
+
+        XCTAssertTrue(engine.document.fills.isEmpty)
+        XCTAssertEqual(engine.completion, 0)
+    }
+
     func testInvalidRegionIsRejected() {
         var engine = ColoringEngine(artworkID: "test", artworkVersion: 1, validRegions: [1])
         XCTAssertThrowsError(try engine.fill(region: 99, color: red)) { error in

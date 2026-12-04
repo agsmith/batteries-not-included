@@ -17,7 +17,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0443ACE14D81A4921E4AEBFB /* ColorRewind.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ColorRewind.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0443ACE14D81A4921E4AEBFB /* ColorRewind.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ColorRewind.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4B0FF0E4610EEB0128C469D2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColoringWorkspaceView.swift; sourceTree = "<group>"; };
 		534496FB74078F52B84D14B4 /* ColoringCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ColoringCore; path = ../../packages/ColoringCore; sourceTree = SOURCE_ROOT; };
@@ -153,11 +153,6 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
-				TargetAttributes = {
-					1C3AD4D006BC4F2FD461ECC2 = {
-						DevelopmentTeam = "";
-					};
-				};
 			};
 			buildConfigurationList = 4F4FF7591726C019C0892CE2 /* Build configuration list for PBXProject "ColorRewind" */;
 			developmentRegion = en;
@@ -216,7 +211,7 @@
 				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = UN27MHU5SB;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ColorRewind/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -358,7 +353,7 @@
 				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = UN27MHU5SB;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ColorRewind/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

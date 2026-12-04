@@ -285,7 +285,9 @@ private struct FloatingColorPalette: View {
             .font(.caption.weight(.semibold))
         }
         .padding(12)
-        .frame(maxWidth: max(1, min(max(bounds.width - 24, 1), 470)))
+        // Keep this dimension constant; GeometryReader can report an invalid
+        // transient size during the first full-screen layout pass.
+        .frame(maxWidth: 470)
         .background(.regularMaterial)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: .black.opacity(0.2), radius: 12, y: 5)

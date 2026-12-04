@@ -120,7 +120,7 @@ public struct ColoringCompositor {
         return id
     }
 
-    public func image(fills: [RegionID: RGBAColor]) throws -> CGImage {
+    public func image(fills: [RegionID: RGBAColor], strokes: [CrayonStroke] = []) throws -> CGImage {
         var pixels = [UInt8](repeating: 255, count: regionMap.width * regionMap.height * 4)
         for y in 0..<regionMap.height {
             for x in 0..<regionMap.width {
@@ -140,13 +140,66 @@ public struct ColoringCompositor {
         // preserves the fill beneath white while retaining black outlines.
         compositingContext.setBlendMode(.multiply)
         compositingContext.draw(lineArt, in: CGRect(x: 0, y: 0, width: regionMap.width, height: regionMap.height))
+        for stroke in strokes {
+            guard stroke.points.count > 1, let mask = try? regionMask(for: stroke.regionID) else { continue }
+            compositingContext.saveGState()
+            compositingContext.clip(to: CGRect(x: 0, y: 0, width: regionMap.width, height: regionMap.height), mask: mask)
+            compositingContext.setBlendMode(.multiply)
+            compositingContext.setStrokeColor(CGColor(red: CGFloat(stroke.color.red) / 255, green: CGFloat(stroke.color.green) / 255, blue: CGFloat(stroke.color.blue) / 255, alpha: 0.38))
+            compositingContext.setLineCap(.round)
+            compositingContext.setLineJoin(.round)
+            compositingContext.setLineWidth(stroke.width)
+            compositingContext.beginPath()
+            compositingContext.move(to: stroke.points[0])
+            for point in stroke.points.dropFirst() { compositingContext.addLine(to: point) }
+            compositingContext.strokePath()
+            // A broken, low-opacity pass gives the stroke the uneven pigment of a crayon.
+            compositingContext.setLineDash(phase: 0, lengths: [stroke.width * 0.65, stroke.width * 0.55])
+            compositingContext.setLineWidth(max(1, stroke.width * 0.22))
+            compositingContext.setStrokeColor(CGColor(red: CGFloat(stroke.color.red) / 255, green: CGFloat(stroke.color.green) / 255, blue: CGFloat(stroke.color.blue) / 255, alpha: 0.24))
+            compositingContext.beginPath()
+            compositingContext.move(to: stroke.points[0])
+            for point in stroke.points.dropFirst() { compositingContext.addLine(to: point) }
+            compositingContext.strokePath()
+            compositingContext.setLineDash(phase: 0, lengths: [])
+            compositingContext.restoreGState()
+        }
         guard let finalImage = compositingContext.makeImage() else { throw ColoringRendererError.cannotDecodeImage }
         return finalImage
+    }
+
+    private func regionMask(for regionID: RegionID) throws -> CGImage {
+        var pixels = [UInt8](repeating: 0, count: regionMap.width * regionMap.height)
+        for y in 0..<regionMap.height {
+            for x in 0..<regionMap.width {
+                if regionMap.regionID(atArtworkPoint: CGPoint(x: x, y: y)) == regionID {
+                    pixels[y * regionMap.width + x] = 255
+                }
+            }
+        }
+        guard let context = CGContext(data: &pixels, width: regionMap.width, height: regionMap.height, bitsPerComponent: 8, bytesPerRow: regionMap.width, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue), let mask = context.makeImage() else {
+            throw ColoringRendererError.cannotDecodeImage
+        }
+        return mask
     }
 
     private static func loadImage(at url: URL) throws -> CGImage {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { throw ColoringRendererError.cannotDecodeImage }
         return image
+    }
+}
+
+public struct CrayonStroke {
+    public let regionID: RegionID
+    public let points: [CGPoint]
+    public let color: RGBAColor
+    public let width: CGFloat
+
+    public init(regionID: RegionID, points: [CGPoint], color: RGBAColor, width: CGFloat = 11) {
+        self.regionID = regionID
+        self.points = points
+        self.color = color
+        self.width = width
     }
 }
 

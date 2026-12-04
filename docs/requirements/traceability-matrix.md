@@ -20,4 +20,6 @@
 | NAV-002 | app/Home + ColoringWorkspace | simulator card-to-workspace manual acceptance | Implemented |
 | COL-002 | ColoringWorkspace | Easy tap-to-fill and Advanced finger/Apple Pencil stroke manual acceptance | Implemented |
 | COL-004 | ColoringWorkspace | zoom and artwork-coordinate mapping; simulator manual acceptance | Implemented |
+| COL-005 | ColoringWorkspace | full-screen artwork with draggable floating palette | Implemented |
+| COL-008 | ColoringRenderer | crayon stroke compositing clipped to initial region test | Implemented; stroke history persistence remains planned |
 | SUB-005 | app/entitlements | — | Planned |

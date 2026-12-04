@@ -4,6 +4,7 @@ import ColoringCore
 import ColoringRenderer
 
 struct ColoringWorkspaceView: View {
+    @Environment(\.dismiss) private var dismiss
     private let package: ArtworkPackage
     private let progressURL: URL
     private let documentStore = ColoringDocumentStore()
@@ -12,6 +13,7 @@ struct ColoringWorkspaceView: View {
     @State private var exportMessage: String?
     @State private var exportedURL: URL?
     @State private var mode: ColoringMode = .easy
+    @State private var paletteOffset: CGSize = .zero
     private let compositor: ColoringCompositor
 
     init(package: ArtworkPackage) {
@@ -32,39 +34,47 @@ struct ColoringWorkspaceView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 16) {
-                Text(package.manifest.title).font(.title2.weight(.semibold))
-                Picker("Coloring mode", selection: $mode) {
-                    ForEach(ColoringMode.allCases) { mode in Text(mode.title).tag(mode) }
-                }
-                .pickerStyle(.segmented)
-                Text(mode.instruction).font(.subheadline).foregroundStyle(.secondary)
-                ColoringCanvasView(engine: $engine, compositor: compositor, colorableRegions: package.colorableRegionIDs, selectedColor: selectedColor, mode: mode).frame(minHeight: 320)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 12) {
-                        ForEach(Self.palette, id: \.self) { color in
-                            ColorSwatch(color: color.swiftUIColor, selected: selectedColor == color) { selectedColor = color }
-                        }
-                    }
-                    .padding(.horizontal, 2)
-                }
+        GeometryReader { geometry in
+            ZStack(alignment: .top) {
+                ColoringCanvasView(engine: $engine, compositor: compositor, colorableRegions: package.colorableRegionIDs, selectedColor: selectedColor, mode: mode)
+                    .ignoresSafeArea()
+
                 HStack {
-                    Button("Reset view", systemImage: "arrow.counterclockwise") { NotificationCenter.default.post(name: .resetColoringCanvas, object: nil) }
+                    Button("Back", systemImage: "chevron.left") { dismiss() }
+                    Text(package.manifest.title).font(.headline)
                     Spacer()
-                    Button("Undo") { _ = engine.undo() }.disabled(!engine.canUndo)
-                    Button("Redo") { _ = engine.redo() }.disabled(!engine.canRedo)
-                    Button("Export") { exportPNG() }
-                    if let exportedURL {
-                        ShareLink(item: exportedURL) { Label("Share", systemImage: "square.and.arrow.up") }
+                    Picker("Coloring mode", selection: $mode) {
+                        ForEach(ColoringMode.allCases) { mode in Text(mode.title).tag(mode) }
                     }
+                    .pickerStyle(.segmented)
+                    .frame(width: 180)
                 }
-                ProgressView(value: engine.completion) { Text("\(Int(engine.completion * 100))% colored") }
-                if let exportMessage { Text(exportMessage).font(.caption).foregroundStyle(.secondary) }
+                .padding(.horizontal)
+                .padding(.vertical, 10)
+                .background(.ultraThinMaterial)
+                .clipShape(Capsule())
+                .padding(.top, geometry.safeAreaInsets.top + 8)
+                .padding(.horizontal, 12)
+
+                FloatingColorPalette(
+                    colors: Self.palette,
+                    selectedColor: $selectedColor,
+                    progress: engine.completion,
+                    canUndo: engine.canUndo,
+                    canRedo: engine.canRedo,
+                    paletteOffset: $paletteOffset,
+                    bounds: geometry.size,
+                    onUndo: { _ = engine.undo() },
+                    onRedo: { _ = engine.redo() },
+                    onResetView: { NotificationCenter.default.post(name: .resetColoringCanvas, object: nil) },
+                    onExport: exportPNG
+                )
+                .position(x: geometry.size.width / 2 + paletteOffset.width, y: geometry.size.height - 94 + paletteOffset.height)
             }
-            .padding().navigationTitle("Color Rewind")
+            .ignoresSafeArea()
             .onChange(of: engine.document) { document in try? documentStore.save(document, to: progressURL) }
         }
+        .navigationBarBackButtonHidden(true)
     }
 
     private static let palette: [RGBAColor] = [
@@ -124,7 +134,9 @@ private struct ColoringCanvasView: View {
     @State private var offset: CGSize = .zero
     @GestureState private var magnification: CGFloat = 1
     @GestureState private var dragTranslation: CGSize = .zero
-    @State private var advancedRegionsThisStroke: Set<RegionID> = []
+    @State private var activeStrokeRegion: RegionID?
+    @State private var activeStrokePoints: [CGPoint] = []
+    @State private var crayonStrokes: [CrayonStroke] = []
 
     var body: some View {
         GeometryReader { geometry in
@@ -134,7 +146,7 @@ private struct ColoringCanvasView: View {
                         .gesture(DragGesture(minimumDistance: 0).onChanged { value in
                             colorAdvanced(at: value.location, in: geometry.size)
                         }.onEnded { _ in
-                            advancedRegionsThisStroke.removeAll()
+                            finishAdvancedStroke()
                         })
                 } else {
                     canvasContent(geometry)
@@ -154,8 +166,8 @@ private struct ColoringCanvasView: View {
                 }
             })
             .accessibilityLabel(mode == .easy ? "Easy coloring canvas" : "Advanced pencil coloring canvas")
-            .onAppear { renderedImage = try? compositor.image(fills: engine.document.fills) }
-            .onChange(of: engine.document) { document in renderedImage = try? compositor.image(fills: document.fills) }
+            .onAppear { refreshImage() }
+            .onChange(of: engine.document) { _ in refreshImage() }
             .onReceive(NotificationCenter.default.publisher(for: .resetColoringCanvas)) { _ in
                 zoom = 1
                 offset = .zero
@@ -184,14 +196,34 @@ private struct ColoringCanvasView: View {
     private func colorEasy(at location: CGPoint, in size: CGSize) {
         guard let region = region(at: location, in: size) else { return }
         try? engine.fill(region: region, color: selectedColor)
-        renderedImage = try? compositor.image(fills: engine.document.fills)
+        refreshImage()
     }
 
     private func colorAdvanced(at location: CGPoint, in size: CGSize) {
-        guard let region = region(at: location, in: size), !advancedRegionsThisStroke.contains(region) else { return }
-        advancedRegionsThisStroke.insert(region)
-        try? engine.fill(region: region, color: selectedColor)
-        renderedImage = try? compositor.image(fills: engine.document.fills)
+        let point = artworkPoint(for: location, in: size, zoom: zoom, offset: offset)
+        if activeStrokeRegion == nil {
+            activeStrokeRegion = compositor.regionID(atArtworkPoint: point, colorableRegions: colorableRegions)
+        }
+        guard activeStrokeRegion != nil else { return }
+        guard compositor.regionID(atArtworkPoint: point, colorableRegions: colorableRegions) == activeStrokeRegion else { return }
+        if activeStrokePoints.last.map({ hypot($0.x - point.x, $0.y - point.y) < 1.5 }) == true { return }
+        activeStrokePoints.append(point)
+        refreshImage(with: CrayonStroke(regionID: activeStrokeRegion!, points: activeStrokePoints, color: selectedColor))
+    }
+
+    private func finishAdvancedStroke() {
+        if let region = activeStrokeRegion, activeStrokePoints.count > 1 {
+            crayonStrokes.append(CrayonStroke(regionID: region, points: activeStrokePoints, color: selectedColor))
+        }
+        activeStrokeRegion = nil
+        activeStrokePoints.removeAll()
+        refreshImage()
+    }
+
+    private func refreshImage(with activeStroke: CrayonStroke? = nil) {
+        var strokes = crayonStrokes
+        if let activeStroke { strokes.append(activeStroke) }
+        renderedImage = try? compositor.image(fills: engine.document.fills, strokes: strokes)
     }
 
     private func region(at location: CGPoint, in size: CGSize) -> RegionID? {
@@ -211,6 +243,67 @@ private struct ColoringCanvasView: View {
 
 private extension Notification.Name {
     static let resetColoringCanvas = Notification.Name("ColorRewind.resetColoringCanvas")
+}
+
+private struct FloatingColorPalette: View {
+    let colors: [RGBAColor]
+    @Binding var selectedColor: RGBAColor
+    let progress: Double
+    let canUndo: Bool
+    let canRedo: Bool
+    @Binding var paletteOffset: CGSize
+    let bounds: CGSize
+    let onUndo: () -> Void
+    let onRedo: () -> Void
+    let onResetView: () -> Void
+    let onExport: () -> Void
+    @GestureState private var dragTranslation: CGSize = .zero
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                Image(systemName: "line.3.horizontal")
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel("Move color palette")
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(colors, id: \.self) { color in
+                            ColorSwatch(color: color.swiftUIColor, selected: selectedColor == color) { selectedColor = color }
+                        }
+                    }
+                }
+            }
+            HStack(spacing: 14) {
+                ProgressView(value: progress)
+                    .frame(width: 90)
+                    .accessibilityLabel("Coloring progress")
+                Button("Undo", systemImage: "arrow.uturn.backward", action: onUndo).disabled(!canUndo)
+                Button("Redo", systemImage: "arrow.uturn.forward", action: onRedo).disabled(!canRedo)
+                Button("Reset view", systemImage: "arrow.counterclockwise", action: onResetView)
+                Button("Export", systemImage: "square.and.arrow.down", action: onExport)
+            }
+            .font(.caption.weight(.semibold))
+        }
+        .padding(12)
+        .frame(maxWidth: min(bounds.width - 24, 470))
+        .background(.regularMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .shadow(color: .black.opacity(0.2), radius: 12, y: 5)
+        .contentShape(Rectangle())
+        .offset(x: dragTranslation.width, y: dragTranslation.height)
+        .gesture(DragGesture().updating($dragTranslation) { value, state, _ in
+            state = value.translation
+        }.onEnded { value in
+            let proposed = CGSize(width: paletteOffset.width + value.translation.width, height: paletteOffset.height + value.translation.height)
+            let horizontalLimit = max(0, (bounds.width - min(bounds.width - 24, 470)) / 2)
+            let minimumVerticalOffset = min(0, 90 - (bounds.height - 94))
+            let maximumVerticalOffset = CGFloat(4)
+            paletteOffset = CGSize(
+                width: min(max(proposed.width, -horizontalLimit), horizontalLimit),
+                height: min(max(proposed.height, minimumVerticalOffset), maximumVerticalOffset)
+            )
+        })
+    }
 }
 
 private struct ColorSwatch: View {

@@ -187,7 +187,12 @@ private enum ColoringMode: String, CaseIterable, Identifiable {
     case advanced
 
     var id: Self { self }
-    var title: String { rawValue.capitalized }
+    var title: String {
+        switch self {
+        case .easy: return "Tap & Fill"
+        case .advanced: return "Crayon"
+        }
+    }
     var instruction: String {
         switch self {
         case .easy: return "Tap a region to fill it completely"

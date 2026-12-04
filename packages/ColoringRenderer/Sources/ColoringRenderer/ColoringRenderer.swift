@@ -140,7 +140,9 @@ public struct ColoringCompositor {
                 for x in minX...maxX {
                     guard regionMap.regionID(atArtworkPoint: CGPoint(x: x, y: y)) == stroke.regionID,
                           Self.distanceSquared(from: CGPoint(x: x, y: y), to: stroke.points) <= radius * radius else { continue }
-                    let grain = ((x * 17 + y * 31 + stroke.points.count * 7) % 9) < 2 ? 0.18 : 0.38
+                    // Keep the dry-brush variation, but make the selected
+                    // pigment read as a full, saturated color.
+                    let grain = ((x * 17 + y * 31 + stroke.points.count * 7) % 9) < 2 ? 0.68 : 0.92
                     let index = (y * regionMap.width + x) * 4
                     pixels[index] = Self.blend(pixels[index], stroke.color.red, alpha: grain)
                     pixels[index + 1] = Self.blend(pixels[index + 1], stroke.color.green, alpha: grain)

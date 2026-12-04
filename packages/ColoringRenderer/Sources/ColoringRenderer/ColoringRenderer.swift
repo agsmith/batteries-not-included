@@ -129,6 +129,25 @@ public struct ColoringCompositor {
                 pixels[index] = color.red; pixels[index + 1] = color.green; pixels[index + 2] = color.blue; pixels[index + 3] = color.alpha
             }
         }
+        for stroke in strokes {
+            guard stroke.points.count > 1 else { continue }
+            let radius = max(1, stroke.width / 2)
+            let minX = max(0, Int(stroke.points.map(\.x).min()! - radius))
+            let maxX = min(regionMap.width - 1, Int(stroke.points.map(\.x).max()! + radius))
+            let minY = max(0, Int(stroke.points.map(\.y).min()! - radius))
+            let maxY = min(regionMap.height - 1, Int(stroke.points.map(\.y).max()! + radius))
+            for y in minY...maxY {
+                for x in minX...maxX {
+                    guard regionMap.regionID(atArtworkPoint: CGPoint(x: x, y: y)) == stroke.regionID,
+                          Self.distanceSquared(from: CGPoint(x: x, y: y), to: stroke.points) <= radius * radius else { continue }
+                    let grain = ((x * 17 + y * 31 + stroke.points.count * 7) % 9) < 2 ? 0.18 : 0.38
+                    let index = (y * regionMap.width + x) * 4
+                    pixels[index] = Self.blend(pixels[index], stroke.color.red, alpha: grain)
+                    pixels[index + 1] = Self.blend(pixels[index + 1], stroke.color.green, alpha: grain)
+                    pixels[index + 2] = Self.blend(pixels[index + 2], stroke.color.blue, alpha: grain)
+                }
+            }
+        }
         guard let context = CGContext(data: &pixels, width: regionMap.width, height: regionMap.height, bitsPerComponent: 8, bytesPerRow: regionMap.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue), let output = context.makeImage() else {
             throw ColoringRendererError.cannotDecodeImage
         }
@@ -140,47 +159,26 @@ public struct ColoringCompositor {
         // preserves the fill beneath white while retaining black outlines.
         compositingContext.setBlendMode(.multiply)
         compositingContext.draw(lineArt, in: CGRect(x: 0, y: 0, width: regionMap.width, height: regionMap.height))
-        for stroke in strokes {
-            guard stroke.points.count > 1, let mask = try? regionMask(for: stroke.regionID) else { continue }
-            compositingContext.saveGState()
-            compositingContext.clip(to: CGRect(x: 0, y: 0, width: regionMap.width, height: regionMap.height), mask: mask)
-            compositingContext.setBlendMode(.multiply)
-            compositingContext.setStrokeColor(CGColor(red: CGFloat(stroke.color.red) / 255, green: CGFloat(stroke.color.green) / 255, blue: CGFloat(stroke.color.blue) / 255, alpha: 0.38))
-            compositingContext.setLineCap(.round)
-            compositingContext.setLineJoin(.round)
-            compositingContext.setLineWidth(stroke.width)
-            compositingContext.beginPath()
-            compositingContext.move(to: stroke.points[0])
-            for point in stroke.points.dropFirst() { compositingContext.addLine(to: point) }
-            compositingContext.strokePath()
-            // A broken, low-opacity pass gives the stroke the uneven pigment of a crayon.
-            compositingContext.setLineDash(phase: 0, lengths: [stroke.width * 0.65, stroke.width * 0.55])
-            compositingContext.setLineWidth(max(1, stroke.width * 0.22))
-            compositingContext.setStrokeColor(CGColor(red: CGFloat(stroke.color.red) / 255, green: CGFloat(stroke.color.green) / 255, blue: CGFloat(stroke.color.blue) / 255, alpha: 0.24))
-            compositingContext.beginPath()
-            compositingContext.move(to: stroke.points[0])
-            for point in stroke.points.dropFirst() { compositingContext.addLine(to: point) }
-            compositingContext.strokePath()
-            compositingContext.setLineDash(phase: 0, lengths: [])
-            compositingContext.restoreGState()
-        }
         guard let finalImage = compositingContext.makeImage() else { throw ColoringRendererError.cannotDecodeImage }
         return finalImage
     }
 
-    private func regionMask(for regionID: RegionID) throws -> CGImage {
-        var pixels = [UInt8](repeating: 0, count: regionMap.width * regionMap.height)
-        for y in 0..<regionMap.height {
-            for x in 0..<regionMap.width {
-                if regionMap.regionID(atArtworkPoint: CGPoint(x: x, y: y)) == regionID {
-                    pixels[y * regionMap.width + x] = 255
-                }
-            }
-        }
-        guard let context = CGContext(data: &pixels, width: regionMap.width, height: regionMap.height, bitsPerComponent: 8, bytesPerRow: regionMap.width, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue), let mask = context.makeImage() else {
-            throw ColoringRendererError.cannotDecodeImage
-        }
-        return mask
+    private static func blend(_ base: UInt8, _ pigment: UInt8, alpha: CGFloat) -> UInt8 {
+        UInt8((CGFloat(base) * (1 - alpha) + CGFloat(pigment) * alpha).rounded())
+    }
+
+    private static func distanceSquared(from point: CGPoint, to path: [CGPoint]) -> CGFloat {
+        path.dropFirst().enumerated().map { index, end in
+            let start = path[index]
+            let dx = end.x - start.x
+            let dy = end.y - start.y
+            let lengthSquared = dx * dx + dy * dy
+            let t = lengthSquared == 0 ? 0 : min(1, max(0, ((point.x - start.x) * dx + (point.y - start.y) * dy) / lengthSquared))
+            let closest = CGPoint(x: start.x + t * dx, y: start.y + t * dy)
+            let offsetX = point.x - closest.x
+            let offsetY = point.y - closest.y
+            return offsetX * offsetX + offsetY * offsetY
+        }.min() ?? .infinity
     }
 
     private static func loadImage(at url: URL) throws -> CGImage {

@@ -37,8 +37,8 @@ final class ColoringRendererTests: XCTestCase {
     }
 
     func testCrayonStrokeIsClippedToItsRegion() throws {
-        let map = try RegionMap(width: 3, height: 1, ids: [1, 1, 2])
-        let lineArt = try Self.makeImage(width: 3, height: 1, pixels: [255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255])
+        let map = try RegionMap(width: 3, height: 2, ids: [1, 1, 2, 2, 2, 2])
+        let lineArt = try Self.makeImage(width: 3, height: 2, pixels: [255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255])
         let compositor = try ColoringCompositor(regionMap: map, lineArt: lineArt)
         let stroke = CrayonStroke(regionID: 1, points: [CGPoint(x: 0, y: 0), CGPoint(x: 1, y: 0)], color: RGBAColor(red: 255, green: 0, blue: 0), width: 1)
         let image = try compositor.image(fills: [:], strokes: [stroke])

@@ -4,6 +4,7 @@ import base64
 import json
 import os
 import urllib.request
+from urllib.error import HTTPError
 from datetime import date
 from pathlib import Path
 
@@ -26,7 +27,6 @@ def request_image(prompt: str, output: Path) -> None:
         "prompt": prompt,
         "size": "1024x1024",
         "n": 1,
-        "response_format": "b64_json",
     }).encode()
     request = urllib.request.Request(
         "https://api.openai.com/v1/images/generations",
@@ -34,8 +34,12 @@ def request_image(prompt: str, output: Path) -> None:
         headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(request) as response:
-        result = json.load(response)
+    try:
+        with urllib.request.urlopen(request) as response:
+            result = json.load(response)
+    except HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"OpenAI image generation failed ({error.code}): {detail}") from error
     output.write_bytes(base64.b64decode(result["data"][0]["b64_json"]))
 
 

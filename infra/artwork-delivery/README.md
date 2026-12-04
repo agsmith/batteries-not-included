@@ -30,6 +30,10 @@ The script uploads the catalog and versioned artwork packages with cache-friendl
 
 - `OPENAI_API_KEY` — key used only by the artwork-generation job.
 
+The generator defaults to OpenAI's `gpt-image-2.6-sunburst` model. To pin a
+different supported image model later, set `COLOR_REWIND_IMAGE_MODEL` in the
+workflow environment.
+
 AWS access uses the Terraform-created GitHub OIDC role; no long-lived AWS access key is stored in GitHub.
 
 The action generates a new black-and-white line-art source, packages it with the deterministic factory, increments `catalogVersion`, and publishes the catalog and package to S3. The app discovers it on its next catalog refresh.

@@ -22,7 +22,7 @@ SCENES = [
 def request_image(prompt: str, output: Path) -> None:
     api_key = os.environ["OPENAI_API_KEY"]
     payload = json.dumps({
-        "model": os.environ.get("COLOR_REWIND_IMAGE_MODEL", "gpt-image-1"),
+        "model": os.environ.get("COLOR_REWIND_IMAGE_MODEL", "gpt-image-2.6-sunburst"),
         "prompt": prompt,
         "size": "1024x1024",
         "n": 1,

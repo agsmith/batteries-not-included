@@ -245,8 +245,14 @@ private struct ColoringCanvasView: View {
         let scale = min(size.width / CGFloat(compositor.regionMap.width), size.height / CGFloat(compositor.regionMap.height))
         let displayedSize = CGSize(width: CGFloat(compositor.regionMap.width) * scale, height: CGFloat(compositor.regionMap.height) * scale)
         let origin = CGPoint(x: (size.width - displayedSize.width) / 2, y: (size.height - displayedSize.height) / 2)
-        let canvasCenter = CGPoint(x: size.width / 2 + offset.width, y: size.height / 2 + offset.height)
-        let unscaled = CGPoint(x: canvasCenter.x + (location.x - canvasCenter.x) / zoom, y: canvasCenter.y + (location.y - canvasCenter.y) / zoom)
+        // The image is scaled around the canvas center, then translated. Undo
+        // the translation before undoing the scale so zoomed strokes land
+        // under the actual finger or Pencil location.
+        let canvasCenter = CGPoint(x: size.width / 2, y: size.height / 2)
+        let unscaled = CGPoint(
+            x: canvasCenter.x + (location.x - offset.width - canvasCenter.x) / zoom,
+            y: canvasCenter.y + (location.y - offset.height - canvasCenter.y) / zoom
+        )
         return CGPoint(x: (unscaled.x - origin.x) / scale, y: (unscaled.y - origin.y) / scale)
     }
 }

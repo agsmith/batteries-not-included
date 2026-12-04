@@ -92,22 +92,81 @@ struct ColoringWorkspaceView: View {
     }
 
     private static let palette: [RGBAColor] = [
+        // Reds and pinks
         RGBAColor(red: 236, green: 69, blue: 153),
+        RGBAColor(red: 255, green: 92, blue: 137),
+        RGBAColor(red: 226, green: 54, blue: 76),
+        RGBAColor(red: 190, green: 35, blue: 61),
         RGBAColor(red: 244, green: 95, blue: 76),
+        RGBAColor(red: 245, green: 182, blue: 192),
+        RGBAColor(red: 255, green: 128, blue: 171),
+        RGBAColor(red: 255, green: 188, blue: 210),
+        RGBAColor(red: 140, green: 24, blue: 61),
+
+        // Oranges and yellows
         RGBAColor(red: 255, green: 149, blue: 67),
+        RGBAColor(red: 239, green: 102, blue: 36),
+        RGBAColor(red: 207, green: 73, blue: 38),
+        RGBAColor(red: 255, green: 184, blue: 58),
         RGBAColor(red: 255, green: 205, blue: 74),
+        RGBAColor(red: 255, green: 226, blue: 105),
+        RGBAColor(red: 255, green: 242, blue: 174),
+        RGBAColor(red: 181, green: 113, blue: 33),
+
+        // Greens
+        RGBAColor(red: 175, green: 211, blue: 71),
         RGBAColor(red: 132, green: 204, blue: 91),
+        RGBAColor(red: 76, green: 174, blue: 80),
         RGBAColor(red: 42, green: 187, blue: 121),
+        RGBAColor(red: 20, green: 143, blue: 91),
+        RGBAColor(red: 19, green: 103, blue: 74),
+        RGBAColor(red: 183, green: 213, blue: 154),
+        RGBAColor(red: 218, green: 232, blue: 174),
+
+        // Blues and aquas
         RGBAColor(red: 41, green: 197, blue: 220),
+        RGBAColor(red: 55, green: 169, blue: 201),
         RGBAColor(red: 68, green: 132, blue: 235),
+        RGBAColor(red: 40, green: 95, blue: 190),
+        RGBAColor(red: 33, green: 64, blue: 139),
+        RGBAColor(red: 112, green: 207, blue: 224),
+        RGBAColor(red: 177, green: 230, blue: 235),
+        RGBAColor(red: 32, green: 117, blue: 140),
+
+        // Purples
         RGBAColor(red: 105, green: 91, blue: 205),
         RGBAColor(red: 179, green: 102, blue: 214),
-        RGBAColor(red: 245, green: 182, blue: 192),
-        RGBAColor(red: 188, green: 132, blue: 94),
-        RGBAColor(red: 118, green: 83, blue: 61),
-        RGBAColor(red: 38, green: 44, blue: 55),
+        RGBAColor(red: 137, green: 72, blue: 181),
+        RGBAColor(red: 91, green: 48, blue: 139),
+        RGBAColor(red: 66, green: 37, blue: 105),
+        RGBAColor(red: 214, green: 169, blue: 235),
+        RGBAColor(red: 232, green: 205, blue: 244),
+        RGBAColor(red: 219, green: 91, blue: 177),
+
+        // Neutrals and retro earth tones
+        RGBAColor(red: 250, green: 250, blue: 247),
+        RGBAColor(red: 235, green: 232, blue: 220),
+        RGBAColor(red: 204, green: 196, blue: 177),
         RGBAColor(red: 156, green: 163, blue: 175),
-        RGBAColor(red: 250, green: 250, blue: 247)
+        RGBAColor(red: 104, green: 111, blue: 123),
+        RGBAColor(red: 38, green: 44, blue: 55),
+        RGBAColor(red: 188, green: 132, blue: 94),
+        RGBAColor(red: 153, green: 94, blue: 61),
+        RGBAColor(red: 118, green: 83, blue: 61),
+        RGBAColor(red: 75, green: 55, blue: 45),
+        RGBAColor(red: 234, green: 210, blue: 163),
+        RGBAColor(red: 244, green: 224, blue: 191),
+        RGBAColor(red: 124, green: 139, blue: 117),
+        RGBAColor(red: 82, green: 91, blue: 78),
+        RGBAColor(red: 195, green: 176, blue: 141),
+        RGBAColor(red: 112, green: 99, blue: 81),
+        RGBAColor(red: 248, green: 235, blue: 215),
+        RGBAColor(red: 220, green: 187, blue: 145),
+        RGBAColor(red: 168, green: 148, blue: 126),
+        RGBAColor(red: 132, green: 119, blue: 106),
+        RGBAColor(red: 89, green: 78, blue: 69),
+        RGBAColor(red: 61, green: 67, blue: 76),
+        RGBAColor(red: 17, green: 19, blue: 24)
     ]
 
     private func exportPNG() {

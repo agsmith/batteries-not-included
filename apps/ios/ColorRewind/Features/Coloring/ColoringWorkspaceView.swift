@@ -373,11 +373,34 @@ private struct FloatingColorPalette: View {
                 ProgressView(value: progress)
                     .frame(width: 90)
                     .accessibilityLabel("Coloring progress")
-                Button("Undo", systemImage: "arrow.uturn.backward", action: onUndo).disabled(!canUndo)
-                Button("Redo", systemImage: "arrow.uturn.forward", action: onRedo).disabled(!canRedo)
-                Button("Reset view", systemImage: "arrow.counterclockwise", action: onResetView)
-                Button("Reset coloring", systemImage: "trash", role: .destructive, action: onResetColoring)
-                Button("Export", systemImage: "square.and.arrow.down", action: onExport)
+                Button(action: onUndo) {
+                    Image(systemName: "arrow.uturn.backward")
+                }
+                .accessibilityLabel("Undo")
+                .help("Undo")
+                .disabled(!canUndo)
+                Button(action: onRedo) {
+                    Image(systemName: "arrow.uturn.forward")
+                }
+                .accessibilityLabel("Redo")
+                .help("Redo")
+                .disabled(!canRedo)
+                Button(action: onResetView) {
+                    Image(systemName: "viewfinder")
+                }
+                .accessibilityLabel("Reset view")
+                .help("Reset view")
+                Button(action: onResetColoring) {
+                    Image(systemName: "eraser.fill")
+                }
+                .accessibilityLabel("Reset coloring")
+                .help("Reset coloring")
+                .tint(.red)
+                Button(action: onExport) {
+                    Image(systemName: "square.and.arrow.down")
+                }
+                .accessibilityLabel("Export coloring")
+                .help("Export coloring")
             }
             .font(.caption.weight(.semibold))
         }

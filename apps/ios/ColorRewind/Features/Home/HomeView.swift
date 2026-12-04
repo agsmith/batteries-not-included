@@ -49,7 +49,9 @@ struct HomeView: View {
                     .padding(.bottom, 28)
                 }
             }
+            #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
+            #endif
             .task { await library.loadIfNeeded() }
             .refreshable { await library.refresh() }
         }

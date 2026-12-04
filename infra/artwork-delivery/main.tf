@@ -154,10 +154,7 @@ resource "aws_iam_role" "github_artwork_publisher" {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
         }
         StringLike = {
-          # GitHub uses different subject suffixes for branch, tag, and manual
-          # workflow contexts. Keep the trust scoped to this repository while
-          # allowing the daily workflow to run from its configured ref.
-          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repository}:*"
+          "token.actions.githubusercontent.com:sub" = "repo:agsmith@3428265/batteries-not-included@1481612975:*"
         }
       }
     }]

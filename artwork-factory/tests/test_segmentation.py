@@ -13,6 +13,19 @@ def test_enclosed_rectangle_creates_colorable_interior():
     assert result.region_map[15][15] == interiors[0].id
 
 
+def test_one_pixel_gap_is_repaired_before_segmentation():
+    image = Image.new("L", (30, 30), 255)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((5, 5, 24, 24), outline=0, width=1)
+    draw.point((15, 5), fill=255)
+
+    result = segment_artwork(image)
+
+    interiors = [region for region in result.regions if region.colorable]
+    assert len(interiors) == 1
+    assert result.region_map[15][15] == interiors[0].id
+
+
 def test_repeated_segmentation_is_deterministic():
     image = Image.new("L", (10, 10), 255)
     ImageDraw.Draw(image).line((5, 0, 5, 9), fill=0)

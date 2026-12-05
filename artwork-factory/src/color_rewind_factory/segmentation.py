@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Union
 
-from PIL import Image
+from PIL import Image, ImageFilter
 
 
 @dataclass(frozen=True)
@@ -46,7 +46,31 @@ def _neighbors(x: int, y: int, width: int, height: int) -> Iterable[tuple[int, i
         yield x, y + 1
 
 
-def segment_artwork(image: Image.Image, minimum_region_area: int = 4) -> SegmentationResult:
+def repair_line_art(image: Image.Image, *, gap_radius: int = 1) -> Image.Image:
+    """Close tiny breaks in dark outlines without changing the source image.
+
+    Generated line art commonly contains one-pixel holes in otherwise closed
+    contours. A grayscale morphological closing expands dark pixels and then
+    contracts them, sealing gaps up to ``gap_radius`` pixels wide while
+    retaining the original monochrome contract.
+    """
+
+    if gap_radius < 0:
+        raise ValueError("gap_radius must not be negative")
+    grayscale = image.convert("L")
+    if gap_radius == 0:
+        return grayscale
+    kernel_size = gap_radius * 2 + 1
+    return grayscale.filter(ImageFilter.MinFilter(kernel_size)).filter(ImageFilter.MaxFilter(kernel_size))
+
+
+def segment_artwork(
+    image: Image.Image,
+    minimum_region_area: int = 4,
+    *,
+    repair_gaps: bool = True,
+    gap_radius: int = 1,
+) -> SegmentationResult:
     """Return connected white regions separated by dark line boundaries.
 
     Region zero is reserved for boundary pixels. The outer background is marked
@@ -59,7 +83,7 @@ def segment_artwork(image: Image.Image, minimum_region_area: int = 4) -> Segment
     if image.width < 1 or image.height < 1:
         raise ValueError("image must not be empty")
 
-    grayscale = image.convert("L")
+    grayscale = repair_line_art(image, gap_radius=gap_radius) if repair_gaps else image.convert("L")
     width, height = grayscale.size
     pixels = grayscale.load()
     visited = [[False] * width for _ in range(height)]

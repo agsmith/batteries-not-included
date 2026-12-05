@@ -134,35 +134,44 @@ def main() -> None:
     slug, title, decade, subject = SCENES[date.today().toordinal() % len(SCENES)]
     artwork_id = f"daily-{today}-{slug}"
     package_root = artwork_root / artwork_id
-    if (package_root / "manifest.json").exists():
-        print(f"Artwork already exists: {artwork_id}")
-        return
-
-    source = content_root / f"{artwork_id}-source.png"
-    prompt = (
-        "Create a clean black-and-white coloring-book line-art illustration. "
-        f"Nostalgic {decade} scene: {subject}. "
-        "Use thick crisp black outlines on a pure white background, separated enclosed regions, "
-        "no shading, no gray fills, no text, no logos, no copyrighted characters, and no color."
-    )
-    request_image(prompt, source)
-    write_artwork_package(
-        source,
-        package_root,
-        artwork_id=artwork_id,
-        title=title,
-        decade=decade,
-        description=f"A daily Color Rewind scene featuring {subject}.",
-    )
-    source.unlink()
-
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     entry = f"Artwork/{artwork_id}/manifest.json"
+    catalog_changed = False
+
+    if not (package_root / "manifest.json").exists():
+        source = content_root / f"{artwork_id}-source.png"
+        prompt = (
+            "Create a clean black-and-white coloring-book line-art illustration. "
+            f"Nostalgic {decade} scene: {subject}. "
+            "Use thick crisp black outlines on a pure white background, separated enclosed regions, "
+            "no shading, no gray fills, no text, no logos, no copyrighted characters, and no color."
+        )
+        request_image(prompt, source)
+        write_artwork_package(
+            source,
+            package_root,
+            artwork_id=artwork_id,
+            title=title,
+            decade=decade,
+            description=f"A daily Color Rewind scene featuring {subject}.",
+        )
+        source.unlink()
+        print(f"Generated {artwork_id}")
+    else:
+        print(f"Artwork already exists: {artwork_id}")
+
     if entry not in catalog["artworks"]:
         catalog["artworks"].append(entry)
         catalog["catalogVersion"] += 1
+        catalog_changed = True
+    if catalog.get("featuredArtworkId") != artwork_id:
+        catalog["featuredArtworkId"] = artwork_id
+        if not catalog_changed:
+            catalog["catalogVersion"] += 1
+        catalog_changed = True
     catalog_path.write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8")
-    print(f"Generated {artwork_id}")
+    if catalog_changed:
+        print(f"Featured artwork: {artwork_id}")
 
 
 if __name__ == "__main__":

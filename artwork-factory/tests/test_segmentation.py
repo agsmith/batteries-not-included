@@ -1,6 +1,6 @@
 from PIL import Image, ImageDraw
 
-from color_rewind_factory.segmentation import encode_region_map, repair_line_art, segment_artwork
+from color_rewind_factory.segmentation import encode_region_map, reinforce_region_boundaries, repair_line_art, segment_artwork
 
 
 def test_enclosed_rectangle_creates_colorable_interior():
@@ -46,6 +46,16 @@ def test_two_pixel_contour_gap_is_repaired():
     result = segment_artwork(image)
 
     assert len([region for region in result.regions if region.colorable]) == 1
+
+
+def test_region_boundaries_are_drawn_into_line_art():
+    image = Image.new("L", (20, 20), 255)
+    ImageDraw.Draw(image).rectangle((4, 4, 15, 15), outline=0, width=1)
+    result = segment_artwork(image)
+    reinforced = reinforce_region_boundaries(image, result)
+
+    assert reinforced.getpixel((4, 10)) == 0
+    assert reinforced.getpixel((15, 10)) == 0
 
 
 def test_repeated_segmentation_is_deterministic():

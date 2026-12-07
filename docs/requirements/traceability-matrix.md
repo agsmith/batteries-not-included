@@ -25,5 +25,5 @@
 | COL-005 | ColoringWorkspace | full-screen artwork with draggable floating palette | Implemented |
 | COL-008 | ColoringRenderer | crayon stroke compositing clipped to initial region test | Implemented; stroke history persistence remains planned |
 | GEN-010 | GitHub Actions + S3/CloudFront | daily generation, packaging, and publish workflow | Implemented; requires `OPENAI_API_KEY` repository secret |
-| GEN-011 | artwork-factory | closed-contour repair regression tests and package inspection | Implemented; closes small generated-art gaps and adds a complete outer border before region segmentation |
+| GEN-011 | artwork-factory | closed-contour repair, visible region-boundary regression tests, and package inspection | Implemented; closes small generated-art gaps, reinforces every colorable region boundary, and adds a complete outer border |
 | SUB-005 | app/entitlements | — | Planned |

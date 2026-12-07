@@ -6,7 +6,7 @@ from typing import Union
 
 from PIL import Image
 
-from .segmentation import encode_region_map, repair_line_art, segment_artwork
+from .segmentation import encode_region_map, reinforce_region_boundaries, repair_line_art, segment_artwork
 
 
 def write_artwork_package(line_art_path: Union[str, Path], output_dir: Union[str, Path], *, artwork_id: str, title: str, decade: str, description: str = "Original nostalgic line art.", difficulty: str = "easy", access_tier: str = "free") -> Path:
@@ -16,7 +16,7 @@ def write_artwork_package(line_art_path: Union[str, Path], output_dir: Union[str
     with Image.open(line_art_path) as source:
         image = repair_line_art(source)
         result = segment_artwork(image, repair_gaps=False)
-        image.save(output / "line-art.png")
+        reinforce_region_boundaries(image, result).save(output / "line-art.png")
         encode_region_map(result).save(output / "region-map.png", format="PNG", optimize=False)
 
     regions = {"schemaVersion": 1, "regions": [region.__dict__ for region in result.regions]}

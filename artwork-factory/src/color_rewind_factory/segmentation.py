@@ -35,6 +35,35 @@ class SegmentationResult:
         return len(self.regions)
 
 
+def reinforce_region_boundaries(image: Image.Image, result: SegmentationResult) -> Image.Image:
+    """Draw a visible black boundary around every segmented region.
+
+    The generated source remains the basis for the artwork, but the final
+    region map is authoritative for coloring. Redrawing transitions between
+    region IDs keeps the visible line art and the tappable cells in lockstep,
+    even when an AI-generated contour is faint or partially missing.
+    """
+
+    grayscale = image.convert("L")
+    pixels = grayscale.load()
+    boundary = bytearray(result.width * result.height)
+    for y, row in enumerate(result.region_map):
+        for x, region_id in enumerate(row):
+            if region_id == 0:
+                continue
+            for neighbor_x, neighbor_y in _neighbors(x, y, result.width, result.height):
+                if result.region_map[neighbor_y][neighbor_x] != region_id:
+                    boundary[y * result.width + x] = 1
+                    break
+            else:
+                if x in (0, result.width - 1) or y in (0, result.height - 1):
+                    boundary[y * result.width + x] = 1
+    for index, is_boundary in enumerate(boundary):
+        if is_boundary:
+            pixels[index % result.width, index // result.width] = 0
+    return grayscale
+
+
 def _neighbors(x: int, y: int, width: int, height: int) -> Iterable[tuple[int, int]]:
     if x > 0:
         yield x - 1, y

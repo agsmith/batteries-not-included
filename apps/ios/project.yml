@@ -87,6 +87,33 @@ targets:
     dependencies:
       - package: ColoringCore
       - package: ColoringRenderer
+  LibertyLines:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: LibertyLines
+        excludes:
+          - Resources
+      - path: ColorRewind/Features/Coloring/ColoringWorkspaceView.swift
+      - path: LibertyLines/Resources/Assets.xcassets
+        buildPhase: resources
+      - path: ../../content-history
+        type: folder
+        buildPhase: resources
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.batteriesnotincluded.libertylines
+      SWIFT_VERSION: "5.9"
+      TARGETED_DEVICE_FAMILY: "1,2"
+      GENERATE_INFOPLIST_FILE: NO
+      INFOPLIST_FILE: LibertyLines/Info.plist
+      DEVELOPMENT_TEAM: ""
+      CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]: NO
+      CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]: NO
+      CODE_SIGN_IDENTITY[sdk=iphonesimulator*]: ""
+    dependencies:
+      - package: ColoringCore
+      - package: ColoringRenderer
 schemes:
   ColorRewind:
     build:
@@ -104,5 +131,11 @@ schemes:
     build:
       targets:
         AustenInk: all
+    run:
+      config: Debug
+  LibertyLines:
+    build:
+      targets:
+        LibertyLines: all
     run:
       config: Debug

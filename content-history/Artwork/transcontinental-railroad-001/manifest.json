@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "artworkId": "transcontinental-railroad-001",
+  "artworkVersion": 1,
+  "title": "The Golden Spike",
+  "description": "The first transcontinental railroad joining the nation across the mountains.",
+  "decade": "1860s",
+  "difficulty": "medium",
+  "regionCount": 300,
+  "width": 1254,
+  "height": 1254,
+  "accessTier": "free",
+  "assets": {
+    "lineArt": "line-art.png",
+    "regionMap": "region-map.png",
+    "regions": "regions.json"
+  }
+}

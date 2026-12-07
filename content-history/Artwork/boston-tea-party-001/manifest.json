@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "artworkId": "boston-tea-party-001",
+  "artworkVersion": 1,
+  "title": "The Boston Tea Party",
+  "description": "A moonlit Boston Harbor scene with colonial ships and tea crates.",
+  "decade": "1770s",
+  "difficulty": "easy",
+  "regionCount": 332,
+  "width": 1254,
+  "height": 1254,
+  "accessTier": "free",
+  "assets": {
+    "lineArt": "line-art.png",
+    "regionMap": "region-map.png",
+    "regions": "regions.json"
+  }
+}

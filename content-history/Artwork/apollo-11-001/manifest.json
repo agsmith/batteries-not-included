@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "artworkId": "apollo-11-001",
+  "artworkVersion": 1,
+  "title": "Apollo 11 Lands on the Moon",
+  "description": "The Apollo 11 moon landing with the lunar module and astronaut.",
+  "decade": "1960s",
+  "difficulty": "medium",
+  "regionCount": 129,
+  "width": 1254,
+  "height": 1254,
+  "accessTier": "free",
+  "assets": {
+    "lineArt": "line-art.png",
+    "regionMap": "region-map.png",
+    "regions": "regions.json"
+  }
+}

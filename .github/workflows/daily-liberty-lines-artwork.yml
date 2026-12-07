@@ -1,0 +1,42 @@
+name: Generate and publish Liberty & Lines artwork
+
+on:
+  schedule:
+    - cron: "0 4,5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  LIBERTY_LINES_BUCKET: ${{ vars.LIBERTY_LINES_ARTWORK_BUCKET }}
+  LIBERTY_LINES_AWS_ROLE_ARN: ${{ vars.LIBERTY_LINES_ARTWORK_ROLE_ARN }}
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Liberty & Lines publishing configuration
+        run: test -n "$LIBERTY_LINES_BUCKET" && test -n "$LIBERTY_LINES_AWS_ROLE_ARN"
+      - name: Configure Liberty & Lines AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.LIBERTY_LINES_AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Install artwork factory
+        run: pip install ./artwork-factory
+      - name: Restore existing Liberty & Lines catalog
+        run: aws s3 sync "s3://$LIBERTY_LINES_BUCKET" content-history
+      - name: Generate Liberty & Lines daily artwork
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python artwork-factory/scripts/generate_daily_liberty_lines_artwork.py
+      - name: Validate every Liberty & Lines artwork border
+        run: python artwork-factory/scripts/validate_catalog.py content-history/catalog.json
+      - name: Publish Liberty & Lines catalog and packages
+        run: ./scripts/publish-liberty-lines-artwork.sh "s3://$LIBERTY_LINES_BUCKET"

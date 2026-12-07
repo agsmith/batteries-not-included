@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "artworkId": "statue-liberty-001",
+  "artworkVersion": 1,
+  "title": "Lady Liberty Arrives",
+  "description": "The Statue of Liberty welcoming ships into New York Harbor.",
+  "decade": "1880s",
+  "difficulty": "easy",
+  "regionCount": 110,
+  "width": 1254,
+  "height": 1254,
+  "accessTier": "free",
+  "assets": {
+    "lineArt": "line-art.png",
+    "regionMap": "region-map.png",
+    "regions": "regions.json"
+  }
+}

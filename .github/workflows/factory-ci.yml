@@ -19,3 +19,4 @@ jobs:
       - run: python artwork-factory/scripts/validate_catalog.py --allow-missing content/catalog.json
       - run: python artwork-factory/scripts/validate_catalog.py content-bible/catalog.json
       - run: python artwork-factory/scripts/validate_catalog.py content-austen/catalog.json
+      - run: python artwork-factory/scripts/validate_catalog.py content-history/catalog.json

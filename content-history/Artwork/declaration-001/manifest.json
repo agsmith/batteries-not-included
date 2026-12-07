@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "artworkId": "declaration-001",
+  "artworkVersion": 1,
+  "title": "The Declaration Is Signed",
+  "description": "The signing of the Declaration of Independence in the Pennsylvania State House.",
+  "decade": "1770s",
+  "difficulty": "easy",
+  "regionCount": 335,
+  "width": 1254,
+  "height": 1254,
+  "accessTier": "free",
+  "assets": {
+    "lineArt": "line-art.png",
+    "regionMap": "region-map.png",
+    "regions": "regions.json"
+  }
+}

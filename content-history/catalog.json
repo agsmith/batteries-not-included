@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "featuredArtworkId": "declaration-001",
+  "artworks": [
+    "Artwork/declaration-001/manifest.json",
+    "Artwork/boston-tea-party-001/manifest.json",
+    "Artwork/oregon-trail-001/manifest.json",
+    "Artwork/transcontinental-railroad-001/manifest.json",
+    "Artwork/statue-liberty-001/manifest.json",
+    "Artwork/apollo-11-001/manifest.json"
+  ]
+}

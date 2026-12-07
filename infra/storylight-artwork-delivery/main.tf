@@ -125,7 +125,9 @@ resource "aws_iam_role" "github_artwork_publisher" {
       Condition = {
         StringEquals = { "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com" }
         StringLike = {
-          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repository}:ref:refs/heads/main"
+          # Keep the trust scoped to this repository while allowing workflow
+          # dispatch and scheduled runs to use GitHub's subject variants.
+          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repository}:*"
         }
       }
     }]

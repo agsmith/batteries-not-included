@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "artworkId": "noah-ark-001",
+  "artworkVersion": 1,
+  "title": "Noah\u2019s Ark",
+  "description": "A Bible Bloom coloring story about trust, patience, and a promise after the storm.",
+  "decade": "Genesis 6\u20139",
+  "difficulty": "easy",
+  "regionCount": 113,
+  "width": 1254,
+  "height": 1254,
+  "accessTier": "free",
+  "assets": {
+    "lineArt": "line-art.png",
+    "regionMap": "region-map.png",
+    "regions": "regions.json"
+  }
+}

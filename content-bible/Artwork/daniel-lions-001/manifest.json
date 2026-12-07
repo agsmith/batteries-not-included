@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "artworkId": "daniel-lions-001",
+  "artworkVersion": 1,
+  "title": "Daniel in the Lions\u2019 Den",
+  "description": "A Storylight coloring story about peaceful trust.",
+  "decade": "Daniel 6",
+  "difficulty": "easy",
+  "regionCount": 81,
+  "width": 1254,
+  "height": 1254,
+  "accessTier": "free",
+  "assets": {
+    "lineArt": "line-art.png",
+    "regionMap": "region-map.png",
+    "regions": "regions.json"
+  }
+}

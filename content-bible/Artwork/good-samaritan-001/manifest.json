@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "artworkId": "good-samaritan-001",
+  "artworkVersion": 1,
+  "title": "The Good Samaritan",
+  "description": "A Storylight coloring story about kindness and care.",
+  "decade": "Luke 10",
+  "difficulty": "easy",
+  "regionCount": 135,
+  "width": 1254,
+  "height": 1254,
+  "accessTier": "free",
+  "assets": {
+    "lineArt": "line-art.png",
+    "regionMap": "region-map.png",
+    "regions": "regions.json"
+  }
+}

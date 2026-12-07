@@ -1,0 +1,49 @@
+name: Generate and publish Storylight artwork
+
+on:
+  schedule:
+    # Run at both UTC offsets used by New York midnight; the generator keeps
+    # only the invocation that is actually local midnight.
+    - cron: "0 4,5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  STORYLIGHT_BUCKET: ${{ vars.STORYLIGHT_ARTWORK_BUCKET }}
+  STORYLIGHT_AWS_ROLE_ARN: ${{ vars.STORYLIGHT_ARTWORK_ROLE_ARN }}
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Storylight publishing configuration
+        run: test -n "$STORYLIGHT_BUCKET" && test -n "$STORYLIGHT_AWS_ROLE_ARN"
+
+      - name: Configure Storylight AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.STORYLIGHT_AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Install artwork factory
+        run: pip install ./artwork-factory
+
+      - name: Restore existing Storylight catalog
+        run: aws s3 sync "s3://$STORYLIGHT_BUCKET" content-bible
+
+      - name: Generate Storylight daily artwork
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python artwork-factory/scripts/generate_daily_storylight_artwork.py
+
+      - name: Publish Storylight catalog and packages
+        run: ./scripts/publish-storylight-artwork.sh "s3://$STORYLIGHT_BUCKET"

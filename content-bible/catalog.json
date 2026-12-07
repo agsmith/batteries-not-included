@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": 6,
+  "featuredArtworkId": "noah-ark-001",
+  "artworks": [
+    "Artwork/noah-ark-001/manifest.json",
+    "Artwork/creation-001/manifest.json",
+    "Artwork/david-goliath-001/manifest.json",
+    "Artwork/daniel-lions-001/manifest.json",
+    "Artwork/nativity-001/manifest.json",
+    "Artwork/good-samaritan-001/manifest.json"
+  ]
+}

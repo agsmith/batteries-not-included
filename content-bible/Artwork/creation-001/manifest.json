@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "artworkId": "creation-001",
+  "artworkVersion": 1,
+  "title": "The Creation",
+  "description": "A Storylight coloring story about the beginning of creation.",
+  "decade": "Genesis 1",
+  "difficulty": "easy",
+  "regionCount": 111,
+  "width": 1254,
+  "height": 1254,
+  "accessTier": "free",
+  "assets": {
+    "lineArt": "line-art.png",
+    "regionMap": "region-map.png",
+    "regions": "regions.json"
+  }
+}

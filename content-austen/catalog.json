@@ -1,6 +1,13 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 1,
+  "catalogVersion": 6,
   "featuredArtworkId": "pride-prejudice-001",
-  "artworks": ["Artwork/pride-prejudice-001/manifest.json"]
+  "artworks": [
+    "Artwork/pride-prejudice-001/manifest.json",
+    "Artwork/sense-sensibility-001/manifest.json",
+    "Artwork/emma-001/manifest.json",
+    "Artwork/mansfield-park-001/manifest.json",
+    "Artwork/persuasion-001/manifest.json",
+    "Artwork/northanger-abbey-001/manifest.json"
+  ]
 }

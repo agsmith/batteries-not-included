@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "artworkId": "mansfield-park-001",
+  "artworkVersion": 1,
+  "title": "Music at Mansfield",
+  "description": "An Austen & Ink coloring page inspired by Mansfield Park.",
+  "decade": "Mansfield Park",
+  "difficulty": "easy",
+  "regionCount": 432,
+  "width": 1254,
+  "height": 1254,
+  "accessTier": "free",
+  "assets": {
+    "lineArt": "line-art.png",
+    "regionMap": "region-map.png",
+    "regions": "regions.json"
+  }
+}

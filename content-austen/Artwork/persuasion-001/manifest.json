@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "artworkId": "persuasion-001",
+  "artworkVersion": 1,
+  "title": "The Seaside Promenade",
+  "description": "An Austen & Ink coloring page inspired by Persuasion.",
+  "decade": "Persuasion",
+  "difficulty": "easy",
+  "regionCount": 280,
+  "width": 1254,
+  "height": 1254,
+  "accessTier": "free",
+  "assets": {
+    "lineArt": "line-art.png",
+    "regionMap": "region-map.png",
+    "regions": "regions.json"
+  }
+}

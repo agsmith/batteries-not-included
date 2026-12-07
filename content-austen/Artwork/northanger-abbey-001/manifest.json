@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "artworkId": "northanger-abbey-001",
+  "artworkVersion": 1,
+  "title": "The Old Library",
+  "description": "An Austen & Ink coloring page inspired by Northanger Abbey.",
+  "decade": "Northanger Abbey",
+  "difficulty": "easy",
+  "regionCount": 354,
+  "width": 1254,
+  "height": 1254,
+  "accessTier": "free",
+  "assets": {
+    "lineArt": "line-art.png",
+    "regionMap": "region-map.png",
+    "regions": "regions.json"
+  }
+}

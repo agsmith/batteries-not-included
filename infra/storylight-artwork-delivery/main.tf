@@ -125,9 +125,9 @@ resource "aws_iam_role" "github_artwork_publisher" {
       Condition = {
         StringEquals = { "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com" }
         StringLike = {
-          # Keep the trust scoped to this repository while allowing workflow
-          # dispatch and scheduled runs to use GitHub's subject variants.
-          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repository}:*"
+          # GitHub's OIDC subject for this repository uses its owner and
+          # repository IDs; this matches the existing Color Rewind publisher.
+          "token.actions.githubusercontent.com:sub" = var.github_repository_subject
         }
       }
     }]

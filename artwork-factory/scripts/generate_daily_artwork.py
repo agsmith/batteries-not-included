@@ -143,8 +143,10 @@ def main() -> None:
         prompt = (
             "Create a clean black-and-white coloring-book line-art illustration. "
             f"Nostalgic {decade} scene: {subject}. "
-            "Use thick crisp black outlines on a pure white background, separated enclosed regions, "
-            "no shading, no gray fills, no text, no logos, no copyrighted characters, and no color."
+            "Use thick crisp black outlines on a pure white background. Every cell and shape must have "
+            "a fully closed black border with no breaks, open contours, dangling lines, or gaps; keep "
+            "all important details away from the canvas edge. No shading, no gray fills, no text, no "
+            "logos, no copyrighted characters, and no color."
         )
         request_image(prompt, source)
         write_artwork_package(

@@ -46,22 +46,35 @@ def _neighbors(x: int, y: int, width: int, height: int) -> Iterable[tuple[int, i
         yield x, y + 1
 
 
-def repair_line_art(image: Image.Image, *, gap_radius: int = 1) -> Image.Image:
-    """Close tiny breaks in dark outlines without changing the source image.
+def repair_line_art(image: Image.Image, *, gap_radius: int = 2) -> Image.Image:
+    """Close small breaks and add a complete perimeter to dark outlines.
 
-    Generated line art commonly contains one-pixel holes in otherwise closed
+    Generated line art commonly contains small holes in otherwise closed
     contours. A grayscale morphological closing expands dark pixels and then
-    contracts them, sealing gaps up to ``gap_radius`` pixels wide while
-    retaining the original monochrome contract.
+    contracts them, sealing gaps up to ``gap_radius`` pixels wide. A solid
+    one-pixel perimeter is then added so artwork touching the canvas edge
+    cannot leave a cell open to the outside.
     """
 
     if gap_radius < 0:
         raise ValueError("gap_radius must not be negative")
     grayscale = image.convert("L")
-    if gap_radius == 0:
+    if min(grayscale.getdata(), default=255) >= 200:
         return grayscale
-    kernel_size = gap_radius * 2 + 1
-    return grayscale.filter(ImageFilter.MinFilter(kernel_size)).filter(ImageFilter.MaxFilter(kernel_size))
+    if gap_radius == 0:
+        repaired = grayscale
+    else:
+        kernel_size = gap_radius * 2 + 1
+        repaired = grayscale.filter(ImageFilter.MinFilter(kernel_size)).filter(ImageFilter.MaxFilter(kernel_size))
+    pixels = repaired.load()
+    width, height = repaired.size
+    for x in range(width):
+        pixels[x, 0] = 0
+        pixels[x, height - 1] = 0
+    for y in range(height):
+        pixels[0, y] = 0
+        pixels[width - 1, y] = 0
+    return repaired
 
 
 def segment_artwork(
@@ -69,7 +82,7 @@ def segment_artwork(
     minimum_region_area: int = 4,
     *,
     repair_gaps: bool = True,
-    gap_radius: int = 1,
+    gap_radius: int = 2,
 ) -> SegmentationResult:
     """Return connected white regions separated by dark line boundaries.
 
@@ -103,6 +116,7 @@ def segment_artwork(
             min_x = max_x = x
             min_y = max_y = y
             touches_edge = False
+            touches_inner_border = False
 
             while queue:
                 current_x, current_y = queue.popleft()
@@ -110,6 +124,7 @@ def segment_artwork(
                 min_x, max_x = min(min_x, current_x), max(max_x, current_x)
                 min_y, max_y = min(min_y, current_y), max(max_y, current_y)
                 touches_edge |= current_x in (0, width - 1) or current_y in (0, height - 1)
+                touches_inner_border |= current_x in (1, width - 2) or current_y in (1, height - 2)
                 for neighbor_x, neighbor_y in _neighbors(current_x, current_y, width, height):
                     if not visited[neighbor_y][neighbor_x] and pixels[neighbor_x, neighbor_y] >= 200:
                         visited[neighbor_y][neighbor_x] = True
@@ -117,7 +132,7 @@ def segment_artwork(
 
             if len(points) < minimum_region_area:
                 continue
-            colorable = not touches_edge
+            colorable = not touches_edge and not touches_inner_border
             for point_x, point_y in points:
                 region_map[point_y][point_x] = next_id
             regions.append(Region(next_id, len(points), min_x, min_y, max_x - min_x + 1, max_y - min_y + 1, colorable))

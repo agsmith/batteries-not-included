@@ -32,17 +32,27 @@ struct HomeView: View {
                             }
                         }
 
-                    if library.isLoading {
-                        LoadingArtworkCard()
-                    } else if library.packages.isEmpty {
-                        EmptyArtworkCard(message: library.errorMessage ?? "No artwork is available yet.")
-                    } else {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: 16)], spacing: 16) {
-                            ForEach(library.packages, id: \.manifest.artworkID) { package in
-                                NavigationLink { ColoringWorkspaceView(package: package) } label: { ArtworkCard(package: package) }.buttonStyle(.plain)
+                        if library.isLoading {
+                            LoadingArtworkCard()
+                        } else if library.packages.isEmpty {
+                            EmptyArtworkCard(message: library.errorMessage ?? "No artwork is available yet.")
+                        } else {
+                            if let featuredPackage = library.featuredPackage {
+                                DailyArtworkSection(package: featuredPackage)
+                            }
+
+                            if !library.otherPackages.isEmpty {
+                                Text("More memories")
+                                    .font(.title3.weight(.bold))
+                                    .padding(.top, 4)
+
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: 16)], spacing: 16) {
+                                    ForEach(library.otherPackages, id: \.manifest.artworkID) { package in
+                                        NavigationLink { ColoringWorkspaceView(package: package) } label: { ArtworkCard(package: package) }.buttonStyle(.plain)
+                                    }
+                                }
                             }
                         }
-                    }
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 12)
@@ -55,6 +65,61 @@ struct HomeView: View {
             .task { await library.loadIfNeeded() }
             .refreshable { await library.refresh() }
         }
+    }
+}
+
+private struct DailyArtworkSection: View {
+    let package: ArtworkPackage
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("Image of the Day", systemImage: "sun.max.fill")
+                    .font(.headline.weight(.black))
+                    .foregroundStyle(.white)
+                Spacer()
+                Text("TODAY")
+                    .font(.caption2.weight(.black))
+                    .tracking(1)
+                    .foregroundStyle(.white.opacity(0.82))
+            }
+
+            NavigationLink { ColoringWorkspaceView(package: package) } label: {
+                HStack(spacing: 16) {
+                    ArtworkThumbnail(package: package)
+                        .frame(width: 132, height: 132)
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(package.manifest.title)
+                            .font(.title3.weight(.black))
+                            .foregroundStyle(.white)
+                        Text("A fresh retro scene to color today")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.white.opacity(0.86))
+                        Label("Color today's page", systemImage: "paintbrush.fill")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(RetroPalette.ink)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(.white.opacity(0.92), in: Capsule())
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(16)
+        .background(
+            LinearGradient(
+                colors: [RetroPalette.plum, RetroPalette.hotPink],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            in: RoundedRectangle(cornerRadius: 26, style: .continuous)
+        )
+        .shadow(color: RetroPalette.hotPink.opacity(0.25), radius: 14, y: 8)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Image of the Day, \(package.manifest.title)")
     }
 }
 
@@ -154,16 +219,8 @@ private struct ArtworkCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ZStack(alignment: .topTrailing) {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(RetroPalette.card)
-                .overlay {
-                    if let image = thumbnail {
-                            image.resizable().scaledToFit().padding(12)
-                    } else {
-                        Image(systemName: iconName).font(.system(size: 40, weight: .light)).foregroundStyle(.black.opacity(0.7))
-                    }
-                }
-                .aspectRatio(1, contentMode: .fit)
+                ArtworkThumbnail(package: package)
+                    .aspectRatio(1, contentMode: .fit)
                 Image(systemName: "arrow.up.right")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(RetroPalette.ink)
@@ -185,6 +242,26 @@ private struct ArtworkCard: View {
         .shadow(color: .black.opacity(0.08), radius: 10, y: 5)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(package.manifest.title), \(package.manifest.decade)")
+    }
+
+}
+
+private struct ArtworkThumbnail: View {
+    let package: ArtworkPackage
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .fill(RetroPalette.card)
+            .overlay {
+                if let image = thumbnail {
+                    image.resizable().scaledToFit().padding(12)
+                } else {
+                    Image(systemName: iconName)
+                        .font(.system(size: 40, weight: .light))
+                        .foregroundStyle(.black.opacity(0.7))
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private var iconName: String {

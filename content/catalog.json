@@ -1,11 +1,15 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 1,
+  "catalogVersion": 5,
+  "featuredArtworkId": "eighties-christmas-1980-001",
   "artworks": [
     "Artwork/arcade-1985-001/manifest.json",
     "Artwork/mixtape-1985-001/manifest.json",
     "Artwork/kitchen-1976-001/manifest.json",
     "Artwork/tv-night-1992-001/manifest.json",
-    "Artwork/roller-rink-1984-001/manifest.json"
+    "Artwork/roller-rink-1984-001/manifest.json",
+    "Artwork/eighties-christmas-1980-001/manifest.json",
+    "Artwork/eighties-santa-1980-001/manifest.json",
+    "Artwork/eighties-hanukkah-1980-001/manifest.json"
   ]
 }

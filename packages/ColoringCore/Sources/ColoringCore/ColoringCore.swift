@@ -84,6 +84,7 @@ public struct ArtworkPackage: Sendable {
 public struct ArtworkCatalog: Codable, Equatable, Sendable {
     public let schemaVersion: Int
     public let catalogVersion: Int
+    public let featuredArtworkId: String?
     public let artworks: [String]
 }
 

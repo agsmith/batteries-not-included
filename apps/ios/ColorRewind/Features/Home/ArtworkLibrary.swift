@@ -5,6 +5,7 @@ import ColoringCore
 @MainActor
 final class ArtworkLibrary: ObservableObject {
     @Published private(set) var packages: [ArtworkPackage] = []
+    @Published private(set) var featuredArtworkID: String?
     @Published private(set) var isLoading = true
     @Published private(set) var errorMessage: String?
 
@@ -13,7 +14,9 @@ final class ArtworkLibrary: ObservableObject {
 
     init() {
         if remoteStore.catalogURL == nil {
-            packages = Self.loadBundledPackages()
+            let bundled = Self.loadBundledCatalog()
+            packages = bundled.packages
+            featuredArtworkID = bundled.featuredArtworkID
             isLoading = false
             hasLoaded = true
         }
@@ -23,11 +26,15 @@ final class ArtworkLibrary: ObservableObject {
         isLoading = true
         errorMessage = nil
         do {
-            packages = try await remoteStore.load()
+            let catalog = try await remoteStore.load()
+            packages = catalog.packages
+            featuredArtworkID = catalog.featuredArtworkID
             hasLoaded = true
         } catch {
             if packages.isEmpty {
-                packages = Self.loadBundledPackages()
+                let bundled = Self.loadBundledCatalog()
+                packages = bundled.packages
+                featuredArtworkID = bundled.featuredArtworkID
             }
             errorMessage = "Artwork could not be refreshed. Showing cached artwork."
         }
@@ -39,10 +46,43 @@ final class ArtworkLibrary: ObservableObject {
         await refresh()
     }
 
-    private static func loadBundledPackages() -> [ArtworkPackage] {
-        guard let catalogURL = Bundle.main.url(forResource: "catalog", withExtension: "json") else { return [] }
-        return (try? ArtworkCatalogLoader.load(from: catalogURL)) ?? []
+    var featuredPackage: ArtworkPackage? {
+        if let featuredArtworkID,
+           let package = packages.first(where: { $0.manifest.artworkID == featuredArtworkID }) {
+            return package
+        }
+
+        // Older catalogs did not declare a featured item. Keep the daily package
+        // prominent when reading one of those catalogs from cache or a bundle.
+        return packages
+            .filter { $0.manifest.artworkID.hasPrefix("daily-") }
+            .max { $0.manifest.artworkID < $1.manifest.artworkID }
     }
+
+    var otherPackages: [ArtworkPackage] {
+        guard let featuredPackage else { return packages }
+        return packages.filter { $0.manifest.artworkID != featuredPackage.manifest.artworkID }
+    }
+
+    private struct LoadedCatalog {
+        let packages: [ArtworkPackage]
+        let featuredArtworkID: String?
+    }
+
+    private static func loadBundledCatalog() -> LoadedCatalog {
+        guard let catalogURL = Bundle.main.url(forResource: "catalog", withExtension: "json"),
+              let catalogData = try? Data(contentsOf: catalogURL),
+              let catalog = try? JSONDecoder().decode(ArtworkCatalog.self, from: catalogData),
+              let packages = try? ArtworkCatalogLoader.load(from: catalogURL) else {
+            return LoadedCatalog(packages: [], featuredArtworkID: nil)
+        }
+        return LoadedCatalog(packages: packages, featuredArtworkID: catalog.featuredArtworkId)
+    }
+}
+
+fileprivate struct LoadedArtworkCatalog {
+    let packages: [ArtworkPackage]
+    let featuredArtworkID: String?
 }
 
 private struct RemoteArtworkStore {
@@ -55,7 +95,7 @@ private struct RemoteArtworkStore {
         catalogURL = configuredURL.flatMap { URL(string: $0) }
     }
 
-    func load() async throws -> [ArtworkPackage] {
+    fileprivate func load() async throws -> LoadedArtworkCatalog {
         guard let catalogURL else {
             throw ArtworkPackageError.missingFile("ARTWORK_CATALOG_URL")
         }
@@ -73,7 +113,10 @@ private struct RemoteArtworkStore {
             }
             var packages: [ArtworkPackage] = []
             for try await package in group { packages.append(package) }
-            return packages.sorted { $0.manifest.title < $1.manifest.title }
+            return LoadedArtworkCatalog(
+                packages: packages.sorted { $0.manifest.title < $1.manifest.title },
+                featuredArtworkID: catalog.featuredArtworkId
+            )
         }
     }
 

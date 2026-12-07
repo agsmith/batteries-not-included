@@ -234,13 +234,17 @@ private struct ColoringCanvasView: View {
                 }
             }
             .simultaneousGesture(MagnificationGesture().updating($magnification) { value, state, _ in state = value }.onEnded { value in
-                zoom = min(max(zoom * value, 1), 4)
-                if zoom == 1 { offset = .zero }
+                let nextZoom = min(max(zoom * value, 1), 4)
+                zoom = nextZoom
+                offset = nextZoom <= 1.01 ? .zero : clampedOffset(offset, zoom: nextZoom, in: geometry.size)
             })
             .simultaneousGesture(DragGesture().updating($dragTranslation) { value, state, _ in state = value.translation }.onEnded { value in
                 if mode == .easy {
-                    offset.width += value.translation.width
-                    offset.height += value.translation.height
+                    offset = clampedOffset(
+                        CGSize(width: offset.width + value.translation.width, height: offset.height + value.translation.height),
+                        zoom: zoom,
+                        in: geometry.size
+                    )
                 }
             })
             .accessibilityLabel(mode == .easy ? "Easy coloring canvas" : "Advanced pencil coloring canvas")
@@ -276,8 +280,11 @@ private struct ColoringCanvasView: View {
         .background {
             TwoFingerPanCapture { translation in
                 guard mode == .advanced else { return }
-                offset.width += translation.width
-                offset.height += translation.height
+                offset = clampedOffset(
+                    CGSize(width: offset.width + translation.width, height: offset.height + translation.height),
+                    zoom: zoom,
+                    in: geometry.size
+                )
             }
         }
     }
@@ -333,6 +340,19 @@ private struct ColoringCanvasView: View {
             y: canvasCenter.y + (location.y - offset.height - canvasCenter.y) / zoom
         )
         return CGPoint(x: (unscaled.x - origin.x) / scale, y: (unscaled.y - origin.y) / scale)
+    }
+
+    private func clampedOffset(_ proposed: CGSize, zoom: CGFloat, in size: CGSize) -> CGSize {
+        guard zoom > 1, size.width > 0, size.height > 0 else { return .zero }
+        let scale = min(size.width / CGFloat(compositor.regionMap.width), size.height / CGFloat(compositor.regionMap.height))
+        let displayedWidth = CGFloat(compositor.regionMap.width) * scale * zoom
+        let displayedHeight = CGFloat(compositor.regionMap.height) * scale * zoom
+        let maxX = max(0, (displayedWidth - size.width) / 2)
+        let maxY = max(0, (displayedHeight - size.height) / 2)
+        return CGSize(
+            width: min(max(proposed.width, -maxX), maxX),
+            height: min(max(proposed.height, -maxY), maxY)
+        )
     }
 }
 

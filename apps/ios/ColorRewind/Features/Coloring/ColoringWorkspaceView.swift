@@ -486,7 +486,7 @@ private struct FloatingColorPalette: View {
                 .accessibilityLabel("Export coloring")
                 .help("Export coloring")
             }
-            .font(.caption.weight(.semibold))
+            .buttonStyle(FloatingPaletteButtonStyle())
         }
         .padding(12)
         // Keep this dimension constant; GeometryReader can report an invalid
@@ -509,6 +509,20 @@ private struct FloatingColorPalette: View {
                 height: min(max(proposed.height, minimumVerticalOffset), maximumVerticalOffset)
             )
         })
+    }
+}
+
+private struct FloatingPaletteButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 22, weight: .semibold))
+            .frame(width: 48, height: 48)
+            .background(
+                Circle()
+                    .fill(.primary.opacity(configuration.isPressed ? 0.2 : 0.1))
+            )
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .contentShape(Circle())
     }
 }
 

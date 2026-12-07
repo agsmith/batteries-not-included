@@ -5,8 +5,9 @@ import json
 import os
 import urllib.request
 from urllib.error import HTTPError
-from datetime import date
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from color_rewind_factory.packaging import write_artwork_package
 
@@ -126,12 +127,16 @@ def request_image(prompt: str, output: Path) -> None:
 
 
 def main() -> None:
+    local_now = datetime.now(ZoneInfo("America/New_York"))
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and local_now.hour != 0:
+        print(f"Skipping scheduled invocation outside local midnight: {local_now.isoformat()}")
+        return
     root = Path(__file__).resolve().parents[2]
     content_root = root / "content"
     artwork_root = content_root / "Artwork"
     catalog_path = content_root / "catalog.json"
-    today = date.today().isoformat()
-    slug, title, decade, subject = SCENES[date.today().toordinal() % len(SCENES)]
+    today = local_now.date().isoformat()
+    slug, title, decade, subject = SCENES[local_now.date().toordinal() % len(SCENES)]
     artwork_id = f"daily-{today}-{slug}"
     package_root = artwork_root / artwork_id
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))

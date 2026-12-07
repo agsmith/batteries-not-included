@@ -2,7 +2,10 @@ name: Generate and publish daily artwork
 
 on:
   schedule:
-    - cron: "17 12 * * *"
+    # GitHub Actions schedules use UTC. These cover midnight in New York across
+    # both Eastern Standard Time and Eastern Daylight Time; the generator skips
+    # the non-midnight invocation.
+    - cron: "0 4,5 * * *"
   workflow_dispatch:
 
 permissions:

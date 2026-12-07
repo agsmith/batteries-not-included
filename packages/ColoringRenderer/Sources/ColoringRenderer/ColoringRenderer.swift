@@ -129,9 +129,10 @@ public struct ColoringCompositor {
                 pixels[index] = color.red; pixels[index + 1] = color.green; pixels[index + 2] = color.blue; pixels[index + 3] = color.alpha
             }
         }
+        let basePixels = pixels
         for stroke in strokes {
             guard stroke.points.count > 1 else { continue }
-            let radius = max(1, stroke.width / 2)
+            let radius = max(1, stroke.effectiveWidth / 2)
             let minX = max(0, Int(stroke.points.map(\.x).min()! - radius))
             let maxX = min(regionMap.width - 1, Int(stroke.points.map(\.x).max()! + radius))
             let minY = max(0, Int(stroke.points.map(\.y).min()! - radius))
@@ -140,13 +141,18 @@ public struct ColoringCompositor {
                 for x in minX...maxX {
                     guard regionMap.regionID(atArtworkPoint: CGPoint(x: x, y: y)) == stroke.regionID,
                           Self.distanceSquared(from: CGPoint(x: x, y: y), to: stroke.points) <= radius * radius else { continue }
-                    // Keep the dry-brush variation, but make the selected
-                    // pigment read as a full, saturated color.
-                    let grain = ((x * 17 + y * 31 + stroke.points.count * 7) % 9) < 2 ? 0.68 : 0.92
                     let index = (y * regionMap.width + x) * 4
-                    pixels[index] = Self.blend(pixels[index], stroke.color.red, alpha: grain)
-                    pixels[index + 1] = Self.blend(pixels[index + 1], stroke.color.green, alpha: grain)
-                    pixels[index + 2] = Self.blend(pixels[index + 2], stroke.color.blue, alpha: grain)
+                    if stroke.style == .eraser {
+                        pixels[index] = basePixels[index]
+                        pixels[index + 1] = basePixels[index + 1]
+                        pixels[index + 2] = basePixels[index + 2]
+                        pixels[index + 3] = basePixels[index + 3]
+                    } else {
+                        let grain = stroke.style.opacity(atX: x, y: y, pointCount: stroke.points.count)
+                        pixels[index] = Self.blend(pixels[index], stroke.color.red, alpha: grain)
+                        pixels[index + 1] = Self.blend(pixels[index + 1], stroke.color.green, alpha: grain)
+                        pixels[index + 2] = Self.blend(pixels[index + 2], stroke.color.blue, alpha: grain)
+                    }
                 }
             }
         }
@@ -189,18 +195,63 @@ public struct ColoringCompositor {
     }
 }
 
+public enum CrayonBrushStyle: String, CaseIterable, Identifiable, Sendable {
+    case crayon
+    case coloredPencil
+    case chalk
+    case marker
+    case eraser
+
+    public var id: Self { self }
+
+    public var title: String {
+        switch self {
+        case .crayon: return "Crayon"
+        case .coloredPencil: return "Colored Pencil"
+        case .chalk: return "Chalk"
+        case .marker: return "Marker"
+        case .eraser: return "Eraser"
+        }
+    }
+
+    fileprivate var widthMultiplier: CGFloat {
+        switch self {
+        case .crayon: return 1
+        case .coloredPencil: return 0.72
+        case .chalk: return 1.25
+        case .marker: return 1.45
+        case .eraser: return 1.7
+        }
+    }
+
+    fileprivate func opacity(atX x: Int, y: Int, pointCount: Int) -> CGFloat {
+        let pattern = abs(x * 17 + y * 31 + pointCount * 7)
+        switch self {
+        case .crayon: return pattern % 9 < 2 ? 0.68 : 0.92
+        case .coloredPencil: return pattern % 7 < 3 ? 0.34 : 0.58
+        case .chalk: return pattern % 11 < 4 ? 0.38 : 0.76
+        case .marker: return pattern % 13 < 2 ? 0.76 : 0.94
+        case .eraser: return 1
+        }
+    }
+}
+
 public struct CrayonStroke {
     public let regionID: RegionID
     public let points: [CGPoint]
     public let color: RGBAColor
     public let width: CGFloat
+    public let style: CrayonBrushStyle
 
-    public init(regionID: RegionID, points: [CGPoint], color: RGBAColor, width: CGFloat = 11) {
+    public init(regionID: RegionID, points: [CGPoint], color: RGBAColor, width: CGFloat = 11, style: CrayonBrushStyle = .crayon) {
         self.regionID = regionID
         self.points = points
         self.color = color
         self.width = width
+        self.style = style
     }
+
+    fileprivate var effectiveWidth: CGFloat { width * style.widthMultiplier }
 }
 
 public enum PNGExporter {

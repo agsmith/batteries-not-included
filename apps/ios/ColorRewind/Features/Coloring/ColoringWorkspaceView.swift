@@ -16,6 +16,7 @@ struct ColoringWorkspaceView: View {
     @State private var exportMessage: String?
     @State private var exportedURL: URL?
     @State private var mode: ColoringMode = .easy
+    @State private var brushStyle: CrayonBrushStyle = .crayon
     @State private var paletteOffset: CGSize = .zero
     @State private var showResetConfirmation = false
     private let compositor: ColoringCompositor
@@ -40,7 +41,7 @@ struct ColoringWorkspaceView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
-                ColoringCanvasView(engine: $engine, compositor: compositor, colorableRegions: package.colorableRegionIDs, selectedColor: selectedColor, mode: mode)
+                ColoringCanvasView(engine: $engine, compositor: compositor, colorableRegions: package.colorableRegionIDs, selectedColor: selectedColor, mode: mode, brushStyle: brushStyle)
                     .ignoresSafeArea()
 
                 HStack {
@@ -52,6 +53,15 @@ struct ColoringWorkspaceView: View {
                     }
                     .pickerStyle(.segmented)
                     .frame(width: 180)
+                    if mode == .advanced {
+                        Picker("Brush", selection: $brushStyle) {
+                            ForEach(CrayonBrushStyle.allCases) { style in
+                                Text(style.title).tag(style)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                        .accessibilityLabel("Crayon brush style")
+                    }
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 10)
@@ -207,6 +217,7 @@ private struct ColoringCanvasView: View {
     let colorableRegions: Set<RegionID>
     let selectedColor: RGBAColor
     let mode: ColoringMode
+    let brushStyle: CrayonBrushStyle
     @State private var renderedImage: CGImage?
     @State private var zoom: CGFloat = 1
     @State private var offset: CGSize = .zero
@@ -304,12 +315,12 @@ private struct ColoringCanvasView: View {
         guard compositor.regionID(atArtworkPoint: point, colorableRegions: colorableRegions) == activeStrokeRegion else { return }
         if activeStrokePoints.last.map({ hypot($0.x - point.x, $0.y - point.y) < 1.5 }) == true { return }
         activeStrokePoints.append(point)
-        refreshImage(with: CrayonStroke(regionID: activeStrokeRegion!, points: activeStrokePoints, color: selectedColor))
+        refreshImage(with: CrayonStroke(regionID: activeStrokeRegion!, points: activeStrokePoints, color: selectedColor, style: brushStyle))
     }
 
     private func finishAdvancedStroke() {
         if let region = activeStrokeRegion, activeStrokePoints.count > 1 {
-            crayonStrokes.append(CrayonStroke(regionID: region, points: activeStrokePoints, color: selectedColor))
+            crayonStrokes.append(CrayonStroke(regionID: region, points: activeStrokePoints, color: selectedColor, style: brushStyle))
         }
         activeStrokeRegion = nil
         activeStrokePoints.removeAll()

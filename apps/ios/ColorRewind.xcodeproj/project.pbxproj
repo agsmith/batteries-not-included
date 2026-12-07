@@ -9,20 +9,29 @@
 /* Begin PBXBuildFile section */
 		00A5A8EC92CACA8468B5DF83 /* ColoringCore in Frameworks */ = {isa = PBXBuildFile; productRef = 23BC05DED02177CF5B6C34E9 /* ColoringCore */; };
 		0CC81286FEEEEBAFAD053EC5 /* ColoringCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7E21096871F057123F020414 /* ColoringCore */; };
-		3DA4918DE497B5F3A33963B8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B4A24E368962587B49908CEA /* Assets.xcassets */; };
+		223D3C0C5AA92577C852E4C5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B4A24E368962587B49908CEA /* Assets.xcassets */; };
+		247C20B4A1D5B822BB5681E1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B76739D7A0A803D1AA6952F1 /* Assets.xcassets */; };
 		4BDE767BE87F732258C89BC4 /* ColoringWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */; };
 		59098467A66C52C3DA1B4EFC /* StorylightHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C508BD10F7C4764EEACB78F /* StorylightHomeView.swift */; };
 		5BE11CE79FC0DC983C9A64D4 /* ColoringWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */; };
 		62D1A79D483D65E085DF42E8 /* ColorRewindApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D919572219F4EA7798DEF19A /* ColorRewindApp.swift */; };
+		62D5AA20D8BF8E7C5E908111 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6A4A7E4D9D2583922CC3983E /* Assets.xcassets */; };
 		7FAE86891A4E4D608BD05991 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 926203CA6DDD179AA1BB771B /* HomeView.swift */; };
 		80D72AFFD58505D5686949F6 /* ArtworkLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F425CEE618F666222004D3 /* ArtworkLibrary.swift */; };
 		8B1F1F375402A06E4C598CC8 /* ColoringRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = 36A3EAB1E80B51D30DE8A4A7 /* ColoringRenderer */; };
+		8DB7FE2E74E6C979570E21D5 /* AustenInkApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F382B63B8B8D40995B4C66D /* AustenInkApp.swift */; };
 		93D0ECBE3F4A6F6F6E46257A /* ColoringRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = FF95A7482DC6058C3525809D /* ColoringRenderer */; };
 		9781C93EB950EDC5483B3E06 /* StorylightArtworkLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94EAFDB2C79C3C635561143C /* StorylightArtworkLibrary.swift */; };
-		A8D975ABB55D0F41628E343E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6A4A7E4D9D2583922CC3983E /* Assets.xcassets */; };
 		B7214983EF897DA87D2B2C30 /* StorylightApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C27D98B277F8AFC642B780A /* StorylightApp.swift */; };
+		BB3589AFB81034E566B1040C /* AustenInkArtworkLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDFF65E8D52417207010AB88 /* AustenInkArtworkLibrary.swift */; };
+		C4BB4447A5EE8D19B780A261 /* content-austen in Resources */ = {isa = PBXBuildFile; fileRef = BA495E818437646FAB0C56CA /* content-austen */; };
+		C70E190B7D981B7B13124DDD /* ColoringWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */; };
+		C9454C12F90D687920BACC35 /* AustenInkHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CFA881BDAE42E9C104D6D73 /* AustenInkHomeView.swift */; };
 		CFD372A66C687F2AA21A5692 /* content-bible in Resources */ = {isa = PBXBuildFile; fileRef = 2F4F4C4FCBB30303219A197B /* content-bible */; };
+		E0FC1F8CF8AF67E50D69BF1F /* ColoringCore in Frameworks */ = {isa = PBXBuildFile; productRef = 604C10063446BD1CFD585682 /* ColoringCore */; };
 		E3A57DA85139F4F7F20E5E92 /* BibleStoryMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94D5E0BBD77AD40F1A34D573 /* BibleStoryMetadata.swift */; };
+		EB077B5139EE59DEC0953310 /* AustenInkNovelMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DB3181C42E84C565667B98 /* AustenInkNovelMetadata.swift */; };
+		EB9FD005901C70A9800FC93A /* ColoringRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = E004169466A4DA7BC92A3757 /* ColoringRenderer */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,18 +43,35 @@
 		4B0FF0E4610EEB0128C469D2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColoringWorkspaceView.swift; sourceTree = "<group>"; };
 		534496FB74078F52B84D14B4 /* ColoringCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ColoringCore; path = ../../packages/ColoringCore; sourceTree = SOURCE_ROOT; };
+		5F382B63B8B8D40995B4C66D /* AustenInkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AustenInkApp.swift; sourceTree = "<group>"; };
 		6A4A7E4D9D2583922CC3983E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		82DB3181C42E84C565667B98 /* AustenInkNovelMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AustenInkNovelMetadata.swift; sourceTree = "<group>"; };
 		926203CA6DDD179AA1BB771B /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		94AD2D60D4BDD366C1AC190B /* ColoringRenderer */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ColoringRenderer; path = ../../packages/ColoringRenderer; sourceTree = SOURCE_ROOT; };
 		94D5E0BBD77AD40F1A34D573 /* BibleStoryMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleStoryMetadata.swift; sourceTree = "<group>"; };
 		94EAFDB2C79C3C635561143C /* StorylightArtworkLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorylightArtworkLibrary.swift; sourceTree = "<group>"; };
+		9CFA881BDAE42E9C104D6D73 /* AustenInkHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AustenInkHomeView.swift; sourceTree = "<group>"; };
 		A2F425CEE618F666222004D3 /* ArtworkLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkLibrary.swift; sourceTree = "<group>"; };
+		A9E28A653F29E20DA6DC3DD0 /* AustenInk.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AustenInk.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4A24E368962587B49908CEA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B76739D7A0A803D1AA6952F1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BA495E818437646FAB0C56CA /* content-austen */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "content-austen"; path = "../../content-austen"; sourceTree = SOURCE_ROOT; };
+		D16C111B5627F7854C36259A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		D919572219F4EA7798DEF19A /* ColorRewindApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorRewindApp.swift; sourceTree = "<group>"; };
+		DDFF65E8D52417207010AB88 /* AustenInkArtworkLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AustenInkArtworkLibrary.swift; sourceTree = "<group>"; };
 		FF0143226DBDB7E62EB24843 /* Storylight.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Storylight.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		6931204EE4059330FA8259E7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E0FC1F8CF8AF67E50D69BF1F /* ColoringCore in Frameworks */,
+				EB9FD005901C70A9800FC93A /* ColoringRenderer in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		694B93084CFEBA32670F4AE9 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -89,12 +115,23 @@
 				B4A24E368962587B49908CEA /* Assets.xcassets */,
 			);
 			name = Resources;
-			path = ColorRewind/Resources;
+			path = AustenInk/Resources;
+			sourceTree = "<group>";
+		};
+		49F77B31AAEAB94704E6AA8E /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				DDFF65E8D52417207010AB88 /* AustenInkArtworkLibrary.swift */,
+				9CFA881BDAE42E9C104D6D73 /* AustenInkHomeView.swift */,
+				82DB3181C42E84C565667B98 /* AustenInkNovelMetadata.swift */,
+			);
+			path = Home;
 			sourceTree = "<group>";
 		};
 		56F96406FA6E6CB5C15E58D6 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				A9E28A653F29E20DA6DC3DD0 /* AustenInk.app */,
 				0443ACE14D81A4921E4AEBFB /* ColorRewind.app */,
 				FF0143226DBDB7E62EB24843 /* Storylight.app */,
 			);
@@ -114,6 +151,23 @@
 			isa = PBXGroup;
 			children = (
 				6A4A7E4D9D2583922CC3983E /* Assets.xcassets */,
+			);
+			name = Resources;
+			path = ColorRewind/Resources;
+			sourceTree = "<group>";
+		};
+		88A942C0F602933CCFCE4954 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				5F382B63B8B8D40995B4C66D /* AustenInkApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		8E2C6630ED6D295503D73B6C /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B76739D7A0A803D1AA6952F1 /* Assets.xcassets */,
 			);
 			name = Resources;
 			path = Storylight/Resources;
@@ -146,14 +200,35 @@
 			path = Home;
 			sourceTree = "<group>";
 		};
+		C4322957F9A55AF5FC7D666E /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				49F77B31AAEAB94704E6AA8E /* Home */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		C559EF96C1ECCBAA61B1CBCE /* AustenInk */ = {
+			isa = PBXGroup;
+			children = (
+				D16C111B5627F7854C36259A /* Info.plist */,
+				88A942C0F602933CCFCE4954 /* App */,
+				C4322957F9A55AF5FC7D666E /* Features */,
+			);
+			path = AustenInk;
+			sourceTree = "<group>";
+		};
 		CC53FC1313BE74FB950448AA = {
 			isa = PBXGroup;
 			children = (
+				BA495E818437646FAB0C56CA /* content-austen */,
 				2F4F4C4FCBB30303219A197B /* content-bible */,
+				C559EF96C1ECCBAA61B1CBCE /* AustenInk */,
 				8EB9838E259F75A4035A6F5A /* ColorRewind */,
 				EE3C430859556DCFFC744646 /* Packages */,
 				2C01807051D10B7F2B332FCC /* Resources */,
 				828EC2873EF53A0EFD9BA524 /* Resources */,
+				8E2C6630ED6D295503D73B6C /* Resources */,
 				CFD3AE10BA192CC8B7F143F3 /* Storylight */,
 				56F96406FA6E6CB5C15E58D6 /* Products */,
 			);
@@ -220,6 +295,27 @@
 			productReference = 0443ACE14D81A4921E4AEBFB /* ColorRewind.app */;
 			productType = "com.apple.product-type.application";
 		};
+		38DAD1903D4ECC21FB5DC187 /* AustenInk */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5FC4EEDB63353909EE5C66DF /* Build configuration list for PBXNativeTarget "AustenInk" */;
+			buildPhases = (
+				B38DD0BFC02F2814BFC062A1 /* Sources */,
+				AF786AD2686D7FFFDDA17D2B /* Resources */,
+				6931204EE4059330FA8259E7 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AustenInk;
+			packageProductDependencies = (
+				604C10063446BD1CFD585682 /* ColoringCore */,
+				E004169466A4DA7BC92A3757 /* ColoringRenderer */,
+			);
+			productName = AustenInk;
+			productReference = A9E28A653F29E20DA6DC3DD0 /* AustenInk.app */;
+			productType = "com.apple.product-type.application";
+		};
 		E58DBD9D3EFE7FDFC8BA26E3 /* Storylight */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 1255BBABBE74075B8FE3CE16 /* Build configuration list for PBXNativeTarget "Storylight" */;
@@ -253,6 +349,9 @@
 					1C3AD4D006BC4F2FD461ECC2 = {
 						DevelopmentTeam = "";
 					};
+					38DAD1903D4ECC21FB5DC187 = {
+						DevelopmentTeam = "";
+					};
 					E58DBD9D3EFE7FDFC8BA26E3 = {
 						DevelopmentTeam = "";
 					};
@@ -278,6 +377,7 @@
 			targets = (
 				1C3AD4D006BC4F2FD461ECC2 /* ColorRewind */,
 				E58DBD9D3EFE7FDFC8BA26E3 /* Storylight */,
+				38DAD1903D4ECC21FB5DC187 /* AustenInk */,
 			);
 		};
 /* End PBXProject section */
@@ -287,7 +387,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3DA4918DE497B5F3A33963B8 /* Assets.xcassets in Resources */,
+				62D5AA20D8BF8E7C5E908111 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -295,8 +395,17 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A8D975ABB55D0F41628E343E /* Assets.xcassets in Resources */,
+				247C20B4A1D5B822BB5681E1 /* Assets.xcassets in Resources */,
 				CFD372A66C687F2AA21A5692 /* content-bible in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AF786AD2686D7FFFDDA17D2B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				223D3C0C5AA92577C852E4C5 /* Assets.xcassets in Resources */,
+				C4BB4447A5EE8D19B780A261 /* content-austen in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -311,6 +420,18 @@
 				62D1A79D483D65E085DF42E8 /* ColorRewindApp.swift in Sources */,
 				4BDE767BE87F732258C89BC4 /* ColoringWorkspaceView.swift in Sources */,
 				7FAE86891A4E4D608BD05991 /* HomeView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B38DD0BFC02F2814BFC062A1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8DB7FE2E74E6C979570E21D5 /* AustenInkApp.swift in Sources */,
+				BB3589AFB81034E566B1040C /* AustenInkArtworkLibrary.swift in Sources */,
+				C9454C12F90D687920BACC35 /* AustenInkHomeView.swift in Sources */,
+				EB077B5139EE59DEC0953310 /* AustenInkNovelMetadata.swift in Sources */,
+				C70E190B7D981B7B13124DDD /* ColoringWorkspaceView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -329,6 +450,29 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
+		0B303FE3B1FC37695394D0A8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
+				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AustenInk/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.batteriesnotincluded.austenink;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		259A5D9FF50CDAE639B07D43 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -517,6 +661,29 @@
 			};
 			name = Release;
 		};
+		EB180C583817611CC4EA7045 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
+				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AustenInk/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.batteriesnotincluded.austenink;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		EC26BA0C9AA60AA3D798C51C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -570,6 +737,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		5FC4EEDB63353909EE5C66DF /* Build configuration list for PBXNativeTarget "AustenInk" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EB180C583817611CC4EA7045 /* Debug */,
+				0B303FE3B1FC37695394D0A8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -592,9 +768,17 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = ColoringRenderer;
 		};
+		604C10063446BD1CFD585682 /* ColoringCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ColoringCore;
+		};
 		7E21096871F057123F020414 /* ColoringCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ColoringCore;
+		};
+		E004169466A4DA7BC92A3757 /* ColoringRenderer */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ColoringRenderer;
 		};
 		FF95A7482DC6058C3525809D /* ColoringRenderer */ = {
 			isa = XCSwiftPackageProductDependency;

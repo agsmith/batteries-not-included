@@ -1,0 +1,43 @@
+name: Generate and publish Austen & Ink artwork
+
+on:
+  schedule:
+    - cron: "0 4,5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AUSTEN_INK_BUCKET: ${{ vars.AUSTEN_INK_ARTWORK_BUCKET }}
+  AUSTEN_INK_AWS_ROLE_ARN: ${{ vars.AUSTEN_INK_ARTWORK_ROLE_ARN }}
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Austen & Ink publishing configuration
+        run: test -n "$AUSTEN_INK_BUCKET" && test -n "$AUSTEN_INK_AWS_ROLE_ARN"
+      - name: Configure Austen & Ink AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AUSTEN_INK_AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Install artwork factory
+        run: pip install ./artwork-factory
+      - name: Restore existing Austen & Ink catalog
+        run: aws s3 sync "s3://$AUSTEN_INK_BUCKET" content-austen
+      - name: Generate Austen & Ink daily artwork
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python artwork-factory/scripts/generate_daily_austen_ink_artwork.py
+
+      - name: Validate every Austen & Ink artwork border
+        run: python artwork-factory/scripts/validate_catalog.py content-austen/catalog.json
+      - name: Publish Austen & Ink catalog and packages
+        run: ./scripts/publish-austen-ink-artwork.sh "s3://$AUSTEN_INK_BUCKET"

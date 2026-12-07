@@ -45,5 +45,8 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python artwork-factory/scripts/generate_daily_storylight_artwork.py
 
+      - name: Validate every Storylight artwork border
+        run: python artwork-factory/scripts/validate_catalog.py content-bible/catalog.json
+
       - name: Publish Storylight catalog and packages
         run: ./scripts/publish-storylight-artwork.sh "s3://$STORYLIGHT_BUCKET"

@@ -39,5 +39,8 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python artwork-factory/scripts/generate_daily_artwork.py
 
+      - name: Validate every Color Rewind artwork border
+        run: python artwork-factory/scripts/validate_catalog.py content/catalog.json
+
       - name: Publish catalog and packages
         run: ./scripts/publish-artwork.sh s3://color-rewind-artwork-739444271939

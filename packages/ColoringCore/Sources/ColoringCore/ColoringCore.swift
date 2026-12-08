@@ -104,6 +104,110 @@ public enum ArtworkCatalogLoader {
     }
 }
 
+public struct RemoteArtworkCatalog: Sendable {
+    public let packages: [ArtworkPackage]
+    public let featuredArtworkID: String?
+
+    public init(packages: [ArtworkPackage], featuredArtworkID: String?) {
+        self.packages = packages
+        self.featuredArtworkID = featuredArtworkID
+    }
+}
+
+public enum RemoteArtworkCatalogLoader {
+    public static func load(
+        from catalogURL: URL,
+        cacheNamespace: String,
+        fileManager: FileManager = .default
+    ) async throws -> RemoteArtworkCatalog {
+        let cacheRoot = try cacheDirectory(namespace: cacheNamespace, fileManager: fileManager)
+        let catalogCacheURL = cacheRoot.appendingPathComponent("catalog.json")
+        let catalogData = try await fetch(catalogURL, cacheURL: catalogCacheURL, fileManager: fileManager)
+        let catalog: ArtworkCatalog
+        do { catalog = try JSONDecoder().decode(ArtworkCatalog.self, from: catalogData) }
+        catch { throw ArtworkPackageError.invalidManifest }
+        guard catalog.schemaVersion == 1 else { throw ArtworkPackageError.unsupportedSchema(catalog.schemaVersion) }
+        let baseURL = catalogURL.deletingLastPathComponent()
+
+        return try await withThrowingTaskGroup(of: ArtworkPackage.self) { group in
+            for path in catalog.artworks {
+                guard isSafeRelativePath(path) else { throw ArtworkPackageError.unsafeAssetPath(path) }
+                group.addTask {
+                    try await installPackage(
+                        path: path,
+                        baseURL: baseURL,
+                        cacheRoot: cacheRoot,
+                        fileManager: fileManager
+                    )
+                }
+            }
+            var packages: [ArtworkPackage] = []
+            for try await package in group { packages.append(package) }
+            return RemoteArtworkCatalog(
+                packages: packages.sorted { $0.manifest.title < $1.manifest.title },
+                featuredArtworkID: catalog.featuredArtworkId
+            )
+        }
+    }
+
+    private static func installPackage(
+        path: String,
+        baseURL: URL,
+        cacheRoot: URL,
+        fileManager: FileManager
+    ) async throws -> ArtworkPackage {
+        let remoteManifestURL = baseURL.appendingPathComponent(path).standardizedFileURL
+        let relativePackagePath = URL(fileURLWithPath: path).deletingLastPathComponent().path
+        let localPackageRoot = cacheRoot.appendingPathComponent(relativePackagePath, isDirectory: true)
+        try fileManager.createDirectory(at: localPackageRoot, withIntermediateDirectories: true)
+        let manifestURL = localPackageRoot.appendingPathComponent("manifest.json")
+        let manifestData = try await fetch(remoteManifestURL, cacheURL: manifestURL, fileManager: fileManager)
+        let manifest: ArtworkManifest
+        do { manifest = try JSONDecoder().decode(ArtworkManifest.self, from: manifestData) }
+        catch { throw ArtworkPackageError.invalidManifest }
+        guard manifest.schemaVersion == 1 else { throw ArtworkPackageError.unsupportedSchema(manifest.schemaVersion) }
+
+        for assetPath in [manifest.assets.lineArt, manifest.assets.regionMap, manifest.assets.regions] {
+            guard isSafeRelativePath(assetPath) else { throw ArtworkPackageError.unsafeAssetPath(assetPath) }
+            let remoteURL = remoteManifestURL.deletingLastPathComponent().appendingPathComponent(assetPath).standardizedFileURL
+            let localURL = localPackageRoot.appendingPathComponent(assetPath).standardizedFileURL
+            try fileManager.createDirectory(at: localURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            _ = try await fetch(remoteURL, cacheURL: localURL, fileManager: fileManager)
+        }
+        return try ArtworkPackageLoader.load(from: localPackageRoot, fileManager: fileManager)
+    }
+
+    private static func fetch(_ remoteURL: URL, cacheURL: URL, fileManager: FileManager) async throws -> Data {
+        do {
+            let (data, response) = try await URLSession.shared.data(from: remoteURL)
+            guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+                throw ArtworkPackageError.missingFile(remoteURL.path)
+            }
+            try data.write(to: cacheURL, options: .atomic)
+            return data
+        } catch {
+            guard fileManager.fileExists(atPath: cacheURL.path) else { throw error }
+            return try Data(contentsOf: cacheURL)
+        }
+    }
+
+    private static func cacheDirectory(namespace: String, fileManager: FileManager) throws -> URL {
+        guard isSafeNamespace(namespace) else { throw ArtworkPackageError.unsafeAssetPath(namespace) }
+        let support = try fileManager.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        let directory = support.appendingPathComponent("ColoringApps/ArtworkCatalog").appendingPathComponent(namespace, isDirectory: true)
+        try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        return directory
+    }
+
+    private static func isSafeRelativePath(_ path: String) -> Bool {
+        !path.isEmpty && !path.hasPrefix("/") && !path.split(separator: "/").contains("..")
+    }
+
+    private static func isSafeNamespace(_ namespace: String) -> Bool {
+        !namespace.isEmpty && namespace.allSatisfy { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }
+    }
+}
+
 public enum ArtworkPackageError: Error, Equatable {
     case missingFile(String)
     case unsafeAssetPath(String)

@@ -20,15 +20,15 @@ final class LibertyLinesArtworkLibrary: ObservableObject {
         isLoading = true
         errorMessage = nil
         do {
-            guard let catalogURL = Bundle.main.url(forResource: "catalog", withExtension: "json", subdirectory: "content-history") else {
-                throw ArtworkPackageError.missingFile("content-history/catalog.json")
-            }
-            let catalog = try JSONDecoder().decode(ArtworkCatalog.self, from: Data(contentsOf: catalogURL))
-            packages = try ArtworkCatalogLoader.load(from: catalogURL).sorted { $0.manifest.title < $1.manifest.title }
-            featuredArtworkID = catalog.featuredArtworkId
+            let catalog = try await RemoteArtworkCatalogLoader.load(
+                from: Self.catalogURL(),
+                cacheNamespace: "LibertyLines"
+            )
+            packages = catalog.packages
+            featuredArtworkID = catalog.featuredArtworkID
             hasLoaded = true
         } catch {
-            errorMessage = "The history catalog could not be opened."
+            errorMessage = "The history catalog could not be refreshed."
         }
         isLoading = false
     }
@@ -43,5 +43,13 @@ final class LibertyLinesArtworkLibrary: ObservableObject {
     var otherPackages: [ArtworkPackage] {
         guard let featuredPackage else { return packages }
         return packages.filter { $0.manifest.artworkID != featuredPackage.manifest.artworkID }
+    }
+
+    private static func catalogURL() throws -> URL {
+        guard let value = Bundle.main.object(forInfoDictionaryKey: "ARTWORK_CATALOG_URL") as? String,
+              let url = URL(string: value) else {
+            throw ArtworkPackageError.missingFile("ARTWORK_CATALOG_URL")
+        }
+        return url
     }
 }

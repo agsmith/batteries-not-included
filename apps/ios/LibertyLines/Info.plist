@@ -15,7 +15,9 @@
 	<key>CFBundleShortVersionString</key>
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>3</string>
+	<key>ARTWORK_CATALOG_URL</key>
+	<string>https://d3k1fk58ixu42o.cloudfront.net/catalog.json</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

@@ -11,7 +11,6 @@
 		0CC81286FEEEEBAFAD053EC5 /* ColoringCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7E21096871F057123F020414 /* ColoringCore */; };
 		1E1D71B510F28911F40EA50E /* LibertyLinesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6043A35D897ED6741C246D5 /* LibertyLinesApp.swift */; };
 		223D3C0C5AA92577C852E4C5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B4A24E368962587B49908CEA /* Assets.xcassets */; };
-		2CDE1BD7C74B3D92E483D642 /* content-history in Resources */ = {isa = PBXBuildFile; fileRef = 1D43DEC3844DB86A34B57DE7 /* content-history */; };
 		40A3E372F65AA4E8DBE7DDBB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 56A8CEB61A9BD6BE8EEAC69D /* Assets.xcassets */; };
 		4BDE767BE87F732258C89BC4 /* ColoringWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */; };
 		4C74F0D785544A0E0117CEFB /* LibertyLinesArtworkLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5555CDA6C8D3F549FCEAF5BA /* LibertyLinesArtworkLibrary.swift */; };
@@ -31,10 +30,8 @@
 		B0C0FC07629674A837F1DC57 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B76739D7A0A803D1AA6952F1 /* Assets.xcassets */; };
 		B7214983EF897DA87D2B2C30 /* StorylightApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C27D98B277F8AFC642B780A /* StorylightApp.swift */; };
 		BB3589AFB81034E566B1040C /* AustenInkArtworkLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDFF65E8D52417207010AB88 /* AustenInkArtworkLibrary.swift */; };
-		C4BB4447A5EE8D19B780A261 /* content-austen in Resources */ = {isa = PBXBuildFile; fileRef = BA495E818437646FAB0C56CA /* content-austen */; };
 		C70E190B7D981B7B13124DDD /* ColoringWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB75827B5314A0676D3F62A /* ColoringWorkspaceView.swift */; };
 		C9454C12F90D687920BACC35 /* AustenInkHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CFA881BDAE42E9C104D6D73 /* AustenInkHomeView.swift */; };
-		CFD372A66C687F2AA21A5692 /* content-bible in Resources */ = {isa = PBXBuildFile; fileRef = 2F4F4C4FCBB30303219A197B /* content-bible */; };
 		D4380DDECBCA793577F8CB71 /* LibertyLinesHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C98E0D632608402790E3A56 /* LibertyLinesHomeView.swift */; };
 		E0FC1F8CF8AF67E50D69BF1F /* ColoringCore in Frameworks */ = {isa = PBXBuildFile; productRef = 604C10063446BD1CFD585682 /* ColoringCore */; };
 		E3A57DA85139F4F7F20E5E92 /* BibleStoryMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94D5E0BBD77AD40F1A34D573 /* BibleStoryMetadata.swift */; };
@@ -46,9 +43,7 @@
 /* Begin PBXFileReference section */
 		0341E84367C4FBA7876FE7B1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		0443ACE14D81A4921E4AEBFB /* ColorRewind.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ColorRewind.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		1D43DEC3844DB86A34B57DE7 /* content-history */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "content-history"; path = "../../content-history"; sourceTree = SOURCE_ROOT; };
 		2C27D98B277F8AFC642B780A /* StorylightApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorylightApp.swift; sourceTree = "<group>"; };
-		2F4F4C4FCBB30303219A197B /* content-bible */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "content-bible"; path = "../../content-bible"; sourceTree = SOURCE_ROOT; };
 		30215D04E4E74C390A01F04A /* LibertyLinesEventMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibertyLinesEventMetadata.swift; sourceTree = "<group>"; };
 		3C508BD10F7C4764EEACB78F /* StorylightHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorylightHomeView.swift; sourceTree = "<group>"; };
 		4B0FF0E4610EEB0128C469D2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -71,7 +66,6 @@
 		A9E28A653F29E20DA6DC3DD0 /* AustenInk.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AustenInk.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4A24E368962587B49908CEA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B76739D7A0A803D1AA6952F1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		BA495E818437646FAB0C56CA /* content-austen */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "content-austen"; path = "../../content-austen"; sourceTree = SOURCE_ROOT; };
 		D16C111B5627F7854C36259A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		D919572219F4EA7798DEF19A /* ColorRewindApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorRewindApp.swift; sourceTree = "<group>"; };
 		DDFF65E8D52417207010AB88 /* AustenInkArtworkLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AustenInkArtworkLibrary.swift; sourceTree = "<group>"; };
@@ -283,9 +277,6 @@
 		CC53FC1313BE74FB950448AA = {
 			isa = PBXGroup;
 			children = (
-				BA495E818437646FAB0C56CA /* content-austen */,
-				2F4F4C4FCBB30303219A197B /* content-bible */,
-				1D43DEC3844DB86A34B57DE7 /* content-history */,
 				C559EF96C1ECCBAA61B1CBCE /* AustenInk */,
 				8EB9838E259F75A4035A6F5A /* ColorRewind */,
 				E696BF99328600368947A5EA /* LibertyLines */,
@@ -496,7 +487,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				40A3E372F65AA4E8DBE7DDBB /* Assets.xcassets in Resources */,
-				CFD372A66C687F2AA21A5692 /* content-bible in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -505,7 +495,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				B0C0FC07629674A837F1DC57 /* Assets.xcassets in Resources */,
-				2CDE1BD7C74B3D92E483D642 /* content-history in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -514,7 +503,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				223D3C0C5AA92577C852E4C5 /* Assets.xcassets in Resources */,
-				C4BB4447A5EE8D19B780A261 /* content-austen in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

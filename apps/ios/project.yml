@@ -44,9 +44,6 @@ targets:
       - path: Storylight/Features/Home/StorylightArtworkLibrary.swift
       - path: Storylight/Resources/Assets.xcassets
         buildPhase: resources
-      - path: ../../content-bible
-        type: folder
-        buildPhase: resources
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.batteriesnotincluded.storylight
       SWIFT_VERSION: "5.9"
@@ -71,9 +68,6 @@ targets:
       - path: ColorRewind/Features/Coloring/ColoringWorkspaceView.swift
       - path: AustenInk/Resources/Assets.xcassets
         buildPhase: resources
-      - path: ../../content-austen
-        type: folder
-        buildPhase: resources
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.batteriesnotincluded.austenink
       SWIFT_VERSION: "5.9"
@@ -97,9 +91,6 @@ targets:
           - Resources
       - path: ColorRewind/Features/Coloring/ColoringWorkspaceView.swift
       - path: LibertyLines/Resources/Assets.xcassets
-        buildPhase: resources
-      - path: ../../content-history
-        type: folder
         buildPhase: resources
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.batteriesnotincluded.libertylines

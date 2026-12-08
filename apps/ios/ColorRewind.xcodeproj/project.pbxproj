@@ -434,16 +434,16 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					1C3AD4D006BC4F2FD461ECC2 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = UN27MHU5SB;
 					};
 					38DAD1903D4ECC21FB5DC187 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = UN27MHU5SB;
 					};
 					8C6D594B1561E64D52F0DEB7 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = UN27MHU5SB;
 					};
 					E58DBD9D3EFE7FDFC8BA26E3 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = UN27MHU5SB;
 					};
 				};
 			};
@@ -567,7 +567,7 @@
 				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = UN27MHU5SB;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = LibertyLines/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -590,7 +590,7 @@
 				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = UN27MHU5SB;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AustenInk/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -613,7 +613,7 @@
 				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = UN27MHU5SB;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ColorRewind/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -636,7 +636,7 @@
 				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = UN27MHU5SB;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Storylight/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -659,7 +659,7 @@
 				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = UN27MHU5SB;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Storylight/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -745,7 +745,7 @@
 				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = UN27MHU5SB;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = LibertyLines/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -824,7 +824,7 @@
 				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = UN27MHU5SB;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AustenInk/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -847,7 +847,7 @@
 				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = UN27MHU5SB;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ColorRewind/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

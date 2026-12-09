@@ -128,8 +128,8 @@ def request_image(prompt: str, output: Path) -> None:
 
 def main() -> None:
     local_now = datetime.now(ZoneInfo("America/New_York"))
-    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and local_now.hour != 0:
-        print(f"Skipping scheduled invocation outside local midnight: {local_now.isoformat()}")
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and local_now.hour != 5:
+        print(f"Skipping scheduled invocation outside local 5:00 AM: {local_now.isoformat()}")
         return
     root = Path(__file__).resolve().parents[2]
     content_root = root / "content"

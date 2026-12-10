@@ -1,7 +1,6 @@
 """Generate and package the next Liberty & Lines daily coloring scene."""
 
 import json
-import os
 import urllib.request
 from base64 import b64decode
 from datetime import datetime
@@ -40,9 +39,6 @@ def request_image(prompt: str, output: Path) -> None:
 
 def main() -> None:
     now = datetime.now(ZoneInfo("America/New_York"))
-    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and now.hour != 0:
-        print(f"Skipping scheduled invocation outside local midnight: {now.isoformat()}")
-        return
     root = Path(__file__).resolve().parents[2]
     content_root = root / "content-history"
     artwork_root = content_root / "Artwork"

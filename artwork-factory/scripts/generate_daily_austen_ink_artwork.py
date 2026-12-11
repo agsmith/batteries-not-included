@@ -1,6 +1,7 @@
 """Generate and package the next Austen & Ink daily coloring page."""
 
 import json
+import os
 import urllib.request
 from base64 import b64decode
 from datetime import datetime

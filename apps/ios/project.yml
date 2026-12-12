@@ -105,6 +105,30 @@ targets:
     dependencies:
       - package: ColoringCore
       - package: ColoringRenderer
+  CherryChrome:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: CherryChrome
+        excludes:
+          - Resources
+      - path: ColorRewind/Features/Coloring/ColoringWorkspaceView.swift
+      - path: CherryChrome/Resources/Assets.xcassets
+        buildPhase: resources
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.batteriesnotincluded.cherrychrome
+      SWIFT_VERSION: "5.9"
+      TARGETED_DEVICE_FAMILY: "1,2"
+      GENERATE_INFOPLIST_FILE: NO
+      INFOPLIST_FILE: CherryChrome/Info.plist
+      DEVELOPMENT_TEAM: UN27MHU5SB
+      CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]: NO
+      CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]: NO
+      CODE_SIGN_IDENTITY[sdk=iphonesimulator*]: ""
+    dependencies:
+      - package: ColoringCore
+      - package: ColoringRenderer
 schemes:
   ColorRewind:
     build:
@@ -128,5 +152,11 @@ schemes:
     build:
       targets:
         LibertyLines: all
+    run:
+      config: Debug
+  CherryChrome:
+    build:
+      targets:
+        CherryChrome: all
     run:
       config: Debug

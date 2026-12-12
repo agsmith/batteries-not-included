@@ -1,0 +1,42 @@
+name: Generate and publish Cherry & Chrome artwork
+
+on:
+  schedule:
+    - cron: "0 9,10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  CHERRY_CHROME_BUCKET: ${{ vars.CHERRY_CHROME_ARTWORK_BUCKET }}
+  CHERRY_CHROME_AWS_ROLE_ARN: ${{ vars.CHERRY_CHROME_ARTWORK_ROLE_ARN }}
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Cherry & Chrome publishing configuration
+        run: test -n "$CHERRY_CHROME_BUCKET" && test -n "$CHERRY_CHROME_AWS_ROLE_ARN"
+      - name: Configure Cherry & Chrome AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.CHERRY_CHROME_AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Install artwork factory
+        run: pip install ./artwork-factory
+      - name: Restore existing Cherry & Chrome catalog
+        run: aws s3 sync "s3://$CHERRY_CHROME_BUCKET" content-pinup
+      - name: Generate Cherry & Chrome daily artwork
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python artwork-factory/scripts/generate_daily_cherry_chrome_artwork.py
+      - name: Validate every Cherry & Chrome artwork border
+        run: python artwork-factory/scripts/validate_catalog.py content-pinup/catalog.json
+      - name: Publish Cherry & Chrome catalog and packages
+        run: ./scripts/publish-cherry-chrome-artwork.sh "s3://$CHERRY_CHROME_BUCKET"

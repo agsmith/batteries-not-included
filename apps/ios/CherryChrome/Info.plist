@@ -19,7 +19,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>ARTWORK_CATALOG_URL</key>
-	<string>https://REPLACE_WITH_CHERRY_CHROME_CLOUDFRONT/catalog.json</string>
+	<string>https://d23xh3uy567zug.cloudfront.net/catalog.json</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

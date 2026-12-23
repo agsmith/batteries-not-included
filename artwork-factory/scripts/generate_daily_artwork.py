@@ -5,9 +5,11 @@ import json
 import os
 import urllib.request
 from urllib.error import HTTPError
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import Optional
 from zoneinfo import ZoneInfo
+import re
 
 from color_rewind_factory.packaging import write_artwork_package
 
@@ -102,6 +104,52 @@ SCENES = [
     ("nineties-roadtrip", "Road Trip with a Map", "1990s", "a road map, minivan, snacks, sunglasses, cassette player, and roadside scenery"),
 ]
 
+DAILY_ARTWORK_RE = re.compile(r"^daily-(\d{4}-\d{2}-\d{2})-(.+)$")
+RECENT_THEME_WINDOW = 30
+
+
+def _daily_history(catalog: dict) -> list[tuple[date, str]]:
+    history: list[tuple[date, str]] = []
+    for entry in catalog.get("artworks", []):
+        artwork_id = Path(entry).parent.name
+        match = DAILY_ARTWORK_RE.match(artwork_id)
+        if not match:
+            continue
+        try:
+            history.append((date.fromisoformat(match.group(1)), match.group(2)))
+        except ValueError:
+            continue
+    return sorted(history)
+
+
+def _publication_date(local_date: date, catalog: dict, *, scheduled: bool) -> date:
+    """Choose the next missing date when a scheduled run arrives late."""
+    history = _daily_history(catalog)
+    if not history:
+        return local_date
+    latest_date = history[-1][0]
+    if scheduled:
+        return max(local_date, latest_date + timedelta(days=1))
+    return local_date
+
+
+def _select_scene(publication_date: date, catalog: dict) -> tuple[str, str, str, str]:
+    """Select a deterministic scene while avoiding recent theme reuse."""
+    recent_slugs = {slug for _, slug in _daily_history(catalog)[-RECENT_THEME_WINDOW:]}
+    start = publication_date.toordinal() % len(SCENES)
+    for offset in range(len(SCENES)):
+        scene = SCENES[(start + offset) % len(SCENES)]
+        if scene[0] not in recent_slugs:
+            return scene
+    return SCENES[start]
+
+
+def _existing_slug_for_date(publication_date: date, catalog: dict) -> Optional[str]:
+    for entry_date, slug in _daily_history(catalog):
+        if entry_date == publication_date:
+            return slug
+    return None
+
 
 def request_image(prompt: str, output: Path) -> None:
     api_key = os.environ["OPENAI_API_KEY"]
@@ -128,18 +176,21 @@ def request_image(prompt: str, output: Path) -> None:
 
 def main() -> None:
     local_now = datetime.now(ZoneInfo("America/New_York"))
-    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and local_now.hour != 5:
-        print(f"Skipping scheduled invocation outside local 5:00 AM: {local_now.isoformat()}")
-        return
     root = Path(__file__).resolve().parents[2]
     content_root = root / "content"
     artwork_root = content_root / "Artwork"
     catalog_path = content_root / "catalog.json"
-    today = local_now.date().isoformat()
-    slug, title, decade, subject = SCENES[local_now.date().toordinal() % len(SCENES)]
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    scheduled = os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+    publication_date = _publication_date(local_now.date(), catalog, scheduled=scheduled)
+    existing_slug = _existing_slug_for_date(publication_date, catalog)
+    if existing_slug and not scheduled:
+        slug, title, decade, subject = next(scene for scene in SCENES if scene[0] == existing_slug)
+    else:
+        slug, title, decade, subject = _select_scene(publication_date, catalog)
+    today = publication_date.isoformat()
     artwork_id = f"daily-{today}-{slug}"
     package_root = artwork_root / artwork_id
-    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     entry = f"Artwork/{artwork_id}/manifest.json"
     catalog_changed = False
 

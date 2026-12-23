@@ -179,7 +179,9 @@ public enum RemoteArtworkCatalogLoader {
 
     private static func fetch(_ remoteURL: URL, cacheURL: URL, fileManager: FileManager) async throws -> Data {
         do {
-            let (data, response) = try await URLSession.shared.data(from: remoteURL)
+            var request = URLRequest(url: remoteURL)
+            request.cachePolicy = .reloadIgnoringLocalCacheData
+            let (data, response) = try await URLSession.shared.data(for: request)
             guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
                 throw ArtworkPackageError.missingFile(remoteURL.path)
             }

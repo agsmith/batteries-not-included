@@ -4,6 +4,7 @@ import ImageIO
 
 struct HomeView: View {
     @StateObject private var library = ArtworkLibrary()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -64,6 +65,10 @@ struct HomeView: View {
             #endif
             .task { await library.loadIfNeeded() }
             .refreshable { await library.refresh() }
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
+                Task { await library.refresh() }
+            }
         }
     }
 }

@@ -67,7 +67,7 @@ def rebuild_package(content_root: Path, entry: str, *, regenerate: bool = False)
     manifest_path = content_root / entry
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     artwork_id = manifest["artworkId"]
-    source_path = package_root / "line-art.png"
+    source_path = original_package_root / "line-art.png"
     temporary_source: Optional[Path] = None
 
     if regenerate:

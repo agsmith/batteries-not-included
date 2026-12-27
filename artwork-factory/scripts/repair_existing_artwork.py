@@ -18,9 +18,10 @@ REGENERATED_PROMPTS = {
         "Create a square black-and-white coloring-book line-art illustration of a 1970s park picnic. "
         "Show a family picnic blanket, basket, sandwiches, thermos, flowers, and TWO large park trees. "
         "Keep every object completely inside the canvas with a generous white margin. The trees must have "
-        "fully enclosed trunks and fully enclosed canopy sections, with clear black separator lines between "
+        "fully enclosed trunks and fully enclosed canopy sections, with clear thin black separator lines between "
         "trunk, branches, and foliage so each area is an independent colorable cell. Draw a complete, clean "
-        "black outline around every intended color area. No line may touch the canvas edge, no open contours, "
+        "uniform fine black outline around every intended color area; use delicate coloring-book line weight, "
+        "not bold or heavy strokes. No line may touch the canvas edge, no open contours, "
         "no gaps, no dangling strokes, no shading, no gray, no text, no logos, and no copyrighted characters."
     ),
     "eighties-santa-1980-001": (
@@ -29,11 +30,12 @@ REGENERATED_PROMPTS = {
         "inside the canvas with a generous white margin. Santa's face must be a completely enclosed colorable "
         "cell with a continuous outline separating it from the beard and mustache; the beard, mustache, hat, "
         "face, coat, cuffs, belt, boots, presents, tree, curtains, and furniture must each have clear closed "
-        "black contours. No line may touch the canvas edge, no open contours, no gaps, no dangling strokes, "
+        "thin, uniform, delicate coloring-book black contours rather than thick bold strokes. No line may touch "
+        "the canvas edge, no open contours, no gaps, no dangling strokes, "
         "no shading, no gray, no text, no logos, and no copyrighted characters."
     ),
 }
-REPAIR_VERSION = 2
+REPAIR_VERSION = 3
 
 
 def request_image(prompt: str, output: Path) -> None:

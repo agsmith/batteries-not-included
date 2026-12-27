@@ -54,29 +54,28 @@ REGENERATED_PROMPTS = {
         "No line may touch the canvas edge, no shading, no gray, no text, no logos, and no copyrighted characters."
     ),
 }
-PRESERVE_CORRECTED_IDS = {
-    "daily-2026-12-06-seventies-picnic",
-    "eighties-santa-1980-001",
-    "daily-2026-12-11-eighties-mixtape",
-    "tv-night-1992-001",
-}
-REPAIR_VERSION = 5
+NO_TEXT_CONSTRAINT = (
+    " Absolutely no title, title banner, plaque, sign, label, caption, lettering, words, numbers, or readable "
+    "characters anywhere in the artwork. Do not turn the artwork title into a visible object."
+)
+REPAIR_VERSION = 6
 
 
 def prompt_for_manifest(manifest: dict) -> str:
     specific_prompt = REGENERATED_PROMPTS.get(manifest["artworkId"])
     if specific_prompt:
-        return specific_prompt
+        return specific_prompt + NO_TEXT_CONSTRAINT
     return (
-        f"Create a square black-and-white coloring-book line-art illustration titled '{manifest['title']}' "
-        f"from the {manifest['decade']}. Scene brief: {manifest.get('description', manifest['title'])} "
+        f"Create a square black-and-white coloring-book line-art illustration from the {manifest['decade']}. "
+        f"Scene brief: {manifest.get('description', manifest['title'])} "
         "Recreate that scene with the listed objects clearly separated and fully inside the canvas with a generous "
         "white margin. Use clean medium-thin, uniform black outlines suitable for a children's coloring book: "
         "visible and crisp, but never thick, bold, chunky, or filled. Every interior area must remain white except "
         "for thin outlines; do not use solid black objects, shadows, shading, gray, hatching, or large black regions. "
         "Every intended color area must have a continuous closed contour so tap-to-fill works independently. Include "
         "clear separator lines between adjacent objects and details. No line may touch the canvas edge, no open gaps, "
-        "no dangling strokes, no text, no logos, and no copyrighted characters."
+        "no dangling strokes, no logos, and no copyrighted characters."
+        + NO_TEXT_CONSTRAINT
     )
 
 
@@ -145,9 +144,7 @@ def main() -> None:
     repaired_entries = []
     for entry in catalog["artworks"]:
         artwork_id = json.loads((content_root / entry).read_text(encoding="utf-8"))["artworkId"]
-        repaired_entries.append(
-            rebuild_package(content_root, entry, regenerate=artwork_id not in PRESERVE_CORRECTED_IDS)
-        )
+        repaired_entries.append(rebuild_package(content_root, entry, regenerate=True))
         print(f"Rebuilt {artwork_id}")
     catalog["artworks"] = repaired_entries
     catalog["catalogVersion"] += 1

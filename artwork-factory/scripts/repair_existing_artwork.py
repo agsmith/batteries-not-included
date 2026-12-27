@@ -11,6 +11,7 @@ from typing import Optional
 from urllib.error import HTTPError
 
 from color_rewind_factory.packaging import write_artwork_package
+from color_rewind_factory.validation import ValidationError
 
 
 REGENERATED_PROMPTS = {
@@ -79,6 +80,17 @@ def prompt_for_manifest(manifest: dict) -> str:
     )
 
 
+def retry_prompt(manifest: dict, attempt: int) -> str:
+    if attempt == 0:
+        return prompt_for_manifest(manifest)
+    return (
+        prompt_for_manifest(manifest)
+        + " The previous attempt was rejected because it did not contain enough closed colorable regions. "
+        + "Make every object a clear outlined shape with many enclosed white interiors; do not merge objects "
+        + "into one silhouette and do not leave any open contour."
+    )
+
+
 def request_image(prompt: str, output: Path) -> None:
     api_key = os.environ["OPENAI_API_KEY"]
     payload = json.dumps({
@@ -113,27 +125,32 @@ def rebuild_package(content_root: Path, entry: str, *, regenerate: bool = False)
     source_path = original_package_root / "line-art.png"
     temporary_source: Optional[Path] = None
 
-    if regenerate:
-        temporary_source = Path(tempfile.mkstemp(prefix=f"{artwork_id}-", suffix=".png")[1])
-        request_image(prompt_for_manifest(manifest), temporary_source)
-        source_path = temporary_source
-
-    try:
-        write_artwork_package(
-            source_path,
-            package_root,
-            artwork_id=artwork_id,
-            title=manifest["title"],
-            decade=manifest["decade"],
-            description=manifest.get("description", "Original nostalgic line art."),
-            difficulty=manifest.get("difficulty", "easy"),
-            access_tier=manifest.get("accessTier", "free"),
-            artwork_version=REPAIR_VERSION,
-        )
-    finally:
-        if temporary_source:
-            temporary_source.unlink(missing_ok=True)
-    return f"Artwork/{versioned_name}/manifest.json"
+    attempts = range(3) if regenerate else range(1)
+    for attempt in attempts:
+        if regenerate:
+            temporary_source = Path(tempfile.mkstemp(prefix=f"{artwork_id}-", suffix=".png")[1])
+            request_image(retry_prompt(manifest, attempt), temporary_source)
+            source_path = temporary_source
+        try:
+            write_artwork_package(
+                source_path,
+                package_root,
+                artwork_id=artwork_id,
+                title=manifest["title"],
+                decade=manifest["decade"],
+                description=manifest.get("description", "Original nostalgic line art."),
+                difficulty=manifest.get("difficulty", "easy"),
+                access_tier=manifest.get("accessTier", "free"),
+                artwork_version=REPAIR_VERSION,
+            )
+            return f"Artwork/{versioned_name}/manifest.json"
+        except ValidationError:
+            if not regenerate or attempt == 2:
+                raise
+        finally:
+            if temporary_source:
+                temporary_source.unlink(missing_ok=True)
+    raise RuntimeError(f"Could not create a valid artwork package for {artwork_id}")
 
 
 def main() -> None:

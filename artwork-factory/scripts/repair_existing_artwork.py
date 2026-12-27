@@ -60,14 +60,17 @@ NO_TEXT_CONSTRAINT = (
     "characters anywhere in the artwork. Do not turn the artwork title into a visible object."
 )
 BACKGROUND_CONSTRAINT = (
-    " Backgrounds must be detailed and colorable, not an empty white backdrop. For indoor scenes, explicitly draw "
-    "a continuous wall-to-floor boundary such as a baseboard or horizon line, making the wall and floor separate "
-    "large enclosed regions; also enclose rugs, windows, shelves, and major background panels as independent cells. "
-    "For outdoor scenes, separate sky, distant landscape, and foreground ground into independently enclosed regions. "
-    "Use simple floor or wall patterns only when their lines form closed cells. Never leave the wall and floor merged "
-    "into one unbounded white area."
+    " Backgrounds must be detailed and colorable, not an empty white backdrop. Every scene, indoor or outdoor, "
+    "must include one prominent, continuous horizontal horizon line across the background that separates the upper "
+    "background from the lower ground plane; connect it to the surrounding frame or side boundaries so both sides "
+    "are enclosed colorable regions. For indoor scenes, the horizon line is a continuous wall-to-floor boundary or "
+    "baseboard, and the wall and floor must be separate large enclosed regions; also enclose a rug, window, shelves, "
+    "and major background panels as independent cells. For outdoor scenes, use the horizon line to separate sky, "
+    "distant landscape, and foreground ground into independently enclosed regions. Use simple floor or wall patterns "
+    "only when their lines form closed cells. Never leave the wall and floor merged into one unbounded white area, "
+    "and never omit the horizon line."
 )
-REPAIR_VERSION = 7
+REPAIR_VERSION = 8
 
 
 def prompt_for_manifest(manifest: dict) -> str:
@@ -96,9 +99,11 @@ def retry_prompt(manifest: dict, attempt: int) -> str:
         return (
             f"Create a very simple {manifest['decade']} black-and-white coloring-book page for: "
             f"{manifest.get('description', manifest['title'])}. Draw a clean rectangular inner frame, "
-            "an upper wall region and a lower floor region separated by one continuous horizontal baseboard. "
+            "one prominent continuous horizontal horizon line connected to both side boundaries, an upper wall or "
+            "sky region, and a lower floor or ground region separated by that line; for indoor scenes, make it a "
+            "continuous baseboard. "
             "Add only five to eight large, simple objects from the scene, each drawn as a separate closed outline. "
-            "Add one rug and two large background details such as a window or wall panel, also closed. "
+            "Add one enclosed rug and two large enclosed background details such as a window, shelves, or wall panel. "
             "Use white interiors and thin, uniform black outlines only: absolutely no filled black areas, gray, "
             "shading, hatching, text, lettering, logos, or open strokes. Every outline must connect to itself, "
             "every wall and floor area must be independently colorable, and nothing may touch the canvas edge."
@@ -108,8 +113,10 @@ def retry_prompt(manifest: dict, attempt: int) -> str:
         prompt_for_manifest(manifest)
         + " The previous attempt was rejected because it did not contain enough closed colorable regions. "
         + "Make every object a clear outlined shape with many enclosed white interiors. Draw a large closed "
-        + "inner frame, a separate closed wall panel above a continuous baseboard, and a separate closed floor "
-        + "panel below it. Do not merge objects into one silhouette and do not leave any open contour."
+        + "inner frame, one prominent continuous horizontal horizon line joined to both side boundaries, a separate "
+        + "closed wall or sky panel above it, and a separate closed floor or ground panel below it. For indoor scenes, "
+        + "make the horizon line a baseboard and include an enclosed rug, window, shelves, and background panel. "
+        + "Do not merge objects into one silhouette and do not leave any open contour."
     )
 
 

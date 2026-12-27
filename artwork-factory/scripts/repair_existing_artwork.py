@@ -128,8 +128,10 @@ def request_image(prompt: str, output: Path) -> None:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request) as response:
+        with urllib.request.urlopen(request, timeout=120) as response:
             result = json.load(response)
+    except TimeoutError as error:
+        raise ValidationError("image generation request timed out") from error
     except HTTPError as error:
         detail = error.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"OpenAI image generation failed ({error.code}): {detail}") from error

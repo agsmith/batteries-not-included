@@ -92,11 +92,24 @@ def prompt_for_manifest(manifest: dict) -> str:
 def retry_prompt(manifest: dict, attempt: int) -> str:
     if attempt == 0:
         return prompt_for_manifest(manifest)
+    if attempt >= 2:
+        return (
+            f"Create a very simple {manifest['decade']} black-and-white coloring-book page for: "
+            f"{manifest.get('description', manifest['title'])}. Draw a clean rectangular inner frame, "
+            "an upper wall region and a lower floor region separated by one continuous horizontal baseboard. "
+            "Add only five to eight large, simple objects from the scene, each drawn as a separate closed outline. "
+            "Add one rug and two large background details such as a window or wall panel, also closed. "
+            "Use white interiors and thin, uniform black outlines only: absolutely no filled black areas, gray, "
+            "shading, hatching, text, lettering, logos, or open strokes. Every outline must connect to itself, "
+            "every wall and floor area must be independently colorable, and nothing may touch the canvas edge."
+            + NO_TEXT_CONSTRAINT
+        )
     return (
         prompt_for_manifest(manifest)
         + " The previous attempt was rejected because it did not contain enough closed colorable regions. "
-        + "Make every object a clear outlined shape with many enclosed white interiors; do not merge objects "
-        + "into one silhouette and do not leave any open contour."
+        + "Make every object a clear outlined shape with many enclosed white interiors. Draw a large closed "
+        + "inner frame, a separate closed wall panel above a continuous baseboard, and a separate closed floor "
+        + "panel below it. Do not merge objects into one silhouette and do not leave any open contour."
     )
 
 
@@ -134,7 +147,7 @@ def rebuild_package(content_root: Path, entry: str, *, regenerate: bool = False)
     source_path = original_package_root / "line-art.png"
     temporary_source: Optional[Path] = None
 
-    attempts = range(3) if regenerate else range(1)
+    attempts = range(5) if regenerate else range(1)
     for attempt in attempts:
         if regenerate:
             temporary_source = Path(tempfile.mkstemp(prefix=f"{artwork_id}-", suffix=".png")[1])

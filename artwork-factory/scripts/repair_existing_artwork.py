@@ -167,7 +167,7 @@ def rebuild_package(content_root: Path, entry: str, *, regenerate: bool = False)
             )
             return f"Artwork/{versioned_name}/manifest.json"
         except ValidationError:
-            if not regenerate or attempt == 4:
+            if not regenerate:
                 raise
         finally:
             if temporary_source:

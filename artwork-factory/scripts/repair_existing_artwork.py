@@ -59,13 +59,21 @@ NO_TEXT_CONSTRAINT = (
     " Absolutely no title, title banner, plaque, sign, label, caption, lettering, words, numbers, or readable "
     "characters anywhere in the artwork. Do not turn the artwork title into a visible object."
 )
-REPAIR_VERSION = 6
+BACKGROUND_CONSTRAINT = (
+    " Backgrounds must be detailed and colorable, not an empty white backdrop. For indoor scenes, explicitly draw "
+    "a continuous wall-to-floor boundary such as a baseboard or horizon line, making the wall and floor separate "
+    "large enclosed regions; also enclose rugs, windows, shelves, and major background panels as independent cells. "
+    "For outdoor scenes, separate sky, distant landscape, and foreground ground into independently enclosed regions. "
+    "Use simple floor or wall patterns only when their lines form closed cells. Never leave the wall and floor merged "
+    "into one unbounded white area."
+)
+REPAIR_VERSION = 7
 
 
 def prompt_for_manifest(manifest: dict) -> str:
     specific_prompt = REGENERATED_PROMPTS.get(manifest["artworkId"])
     if specific_prompt:
-        return specific_prompt + NO_TEXT_CONSTRAINT
+        return specific_prompt + BACKGROUND_CONSTRAINT + NO_TEXT_CONSTRAINT
     return (
         f"Create a square black-and-white coloring-book line-art illustration from the {manifest['decade']}. "
         f"Scene brief: {manifest.get('description', manifest['title'])} "
@@ -76,6 +84,7 @@ def prompt_for_manifest(manifest: dict) -> str:
         "Every intended color area must have a continuous closed contour so tap-to-fill works independently. Include "
         "clear separator lines between adjacent objects and details. No line may touch the canvas edge, no open gaps, "
         "no dangling strokes, no logos, and no copyrighted characters."
+        + BACKGROUND_CONSTRAINT
         + NO_TEXT_CONSTRAINT
     )
 

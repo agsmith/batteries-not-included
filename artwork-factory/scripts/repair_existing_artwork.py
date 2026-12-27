@@ -63,8 +63,8 @@ def request_image(prompt: str, output: Path) -> None:
 
 def rebuild_package(content_root: Path, entry: str, *, regenerate: bool = False) -> str:
     original_package_root = content_root / Path(entry).parent
-    base_name = original_package_root.name
-    versioned_name = base_name if re.search(r"-v\d+$", base_name) else f"{base_name}-v{REPAIR_VERSION}"
+    base_name = re.sub(r"-v\d+$", "", original_package_root.name)
+    versioned_name = f"{base_name}-v{REPAIR_VERSION}"
     package_root = original_package_root.parent / versioned_name
     manifest_path = content_root / entry
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))

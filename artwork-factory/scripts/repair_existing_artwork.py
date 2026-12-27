@@ -1,0 +1,101 @@
+"""Rebuild the published catalog and regenerate known open-contour artwork."""
+
+import base64
+import json
+import os
+import tempfile
+import urllib.request
+from pathlib import Path
+from typing import Optional
+from urllib.error import HTTPError
+
+from color_rewind_factory.packaging import write_artwork_package
+
+
+REGENERATED_PROMPTS = {
+    "daily-2026-12-06-seventies-picnic": (
+        "Create a square black-and-white coloring-book line-art illustration of a 1970s park picnic. "
+        "Show a family picnic blanket, basket, sandwiches, thermos, flowers, and TWO large park trees. "
+        "Keep every object completely inside the canvas with a generous white margin. The trees must have "
+        "fully enclosed trunks and fully enclosed canopy sections, with clear black separator lines between "
+        "trunk, branches, and foliage so each area is an independent colorable cell. Draw a complete, clean "
+        "black outline around every intended color area. No line may touch the canvas edge, no open contours, "
+        "no gaps, no dangling strokes, no shading, no gray, no text, no logos, and no copyrighted characters."
+    ),
+    "eighties-santa-1980-001": (
+        "Create a portrait black-and-white coloring-book line-art illustration of a cheerful 1980s Santa in a "
+        "retro living room with a television, presents, curtains, and a Christmas tree. Keep every object fully "
+        "inside the canvas with a generous white margin. Santa's face must be a completely enclosed colorable "
+        "cell with a continuous outline separating it from the beard and mustache; the beard, mustache, hat, "
+        "face, coat, cuffs, belt, boots, presents, tree, curtains, and furniture must each have clear closed "
+        "black contours. No line may touch the canvas edge, no open contours, no gaps, no dangling strokes, "
+        "no shading, no gray, no text, no logos, and no copyrighted characters."
+    ),
+}
+
+
+def request_image(prompt: str, output: Path) -> None:
+    api_key = os.environ["OPENAI_API_KEY"]
+    payload = json.dumps({
+        "model": os.environ.get("COLOR_REWIND_IMAGE_MODEL", "gpt-image-2.6-sunburst"),
+        "prompt": prompt,
+        "size": "1024x1024",
+        "n": 1,
+    }).encode()
+    request = urllib.request.Request(
+        "https://api.openai.com/v1/images/generations",
+        data=payload,
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request) as response:
+            result = json.load(response)
+    except HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"OpenAI image generation failed ({error.code}): {detail}") from error
+    output.write_bytes(base64.b64decode(result["data"][0]["b64_json"]))
+
+
+def rebuild_package(content_root: Path, entry: str, *, regenerate: bool = False) -> None:
+    package_root = content_root / Path(entry).parent
+    manifest_path = content_root / entry
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    artwork_id = manifest["artworkId"]
+    source_path = package_root / "line-art.png"
+    temporary_source: Optional[Path] = None
+
+    if regenerate:
+        temporary_source = Path(tempfile.mkstemp(prefix=f"{artwork_id}-", suffix=".png")[1])
+        request_image(REGENERATED_PROMPTS[artwork_id], temporary_source)
+        source_path = temporary_source
+
+    try:
+        write_artwork_package(
+            source_path,
+            package_root,
+            artwork_id=artwork_id,
+            title=manifest["title"],
+            decade=manifest["decade"],
+            description=manifest.get("description", "Original nostalgic line art."),
+            difficulty=manifest.get("difficulty", "easy"),
+            access_tier=manifest.get("accessTier", "free"),
+        )
+    finally:
+        if temporary_source:
+            temporary_source.unlink(missing_ok=True)
+
+
+def main() -> None:
+    root = Path(__file__).resolve().parents[2]
+    content_root = root / "content"
+    catalog_path = content_root / "catalog.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    for entry in catalog["artworks"]:
+        artwork_id = Path(entry).parent.name
+        rebuild_package(content_root, entry, regenerate=artwork_id in REGENERATED_PROMPTS)
+        print(f"Rebuilt {artwork_id}")
+
+
+if __name__ == "__main__":
+    main()

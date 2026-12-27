@@ -1,4 +1,4 @@
-"""Rebuild the published catalog and regenerate known open-contour artwork."""
+"""Rebuild the published catalog with consistent, colorable line-art weighting."""
 
 import base64
 import json
@@ -54,7 +54,30 @@ REGENERATED_PROMPTS = {
         "No line may touch the canvas edge, no shading, no gray, no text, no logos, and no copyrighted characters."
     ),
 }
-REPAIR_VERSION = 4
+PRESERVE_CORRECTED_IDS = {
+    "daily-2026-12-06-seventies-picnic",
+    "eighties-santa-1980-001",
+    "daily-2026-12-11-eighties-mixtape",
+    "tv-night-1992-001",
+}
+REPAIR_VERSION = 5
+
+
+def prompt_for_manifest(manifest: dict) -> str:
+    specific_prompt = REGENERATED_PROMPTS.get(manifest["artworkId"])
+    if specific_prompt:
+        return specific_prompt
+    return (
+        f"Create a square black-and-white coloring-book line-art illustration titled '{manifest['title']}' "
+        f"from the {manifest['decade']}. Scene brief: {manifest.get('description', manifest['title'])} "
+        "Recreate that scene with the listed objects clearly separated and fully inside the canvas with a generous "
+        "white margin. Use clean medium-thin, uniform black outlines suitable for a children's coloring book: "
+        "visible and crisp, but never thick, bold, chunky, or filled. Every interior area must remain white except "
+        "for thin outlines; do not use solid black objects, shadows, shading, gray, hatching, or large black regions. "
+        "Every intended color area must have a continuous closed contour so tap-to-fill works independently. Include "
+        "clear separator lines between adjacent objects and details. No line may touch the canvas edge, no open gaps, "
+        "no dangling strokes, no text, no logos, and no copyrighted characters."
+    )
 
 
 def request_image(prompt: str, output: Path) -> None:
@@ -93,7 +116,7 @@ def rebuild_package(content_root: Path, entry: str, *, regenerate: bool = False)
 
     if regenerate:
         temporary_source = Path(tempfile.mkstemp(prefix=f"{artwork_id}-", suffix=".png")[1])
-        request_image(REGENERATED_PROMPTS[artwork_id], temporary_source)
+        request_image(prompt_for_manifest(manifest), temporary_source)
         source_path = temporary_source
 
     try:
@@ -123,7 +146,7 @@ def main() -> None:
     for entry in catalog["artworks"]:
         artwork_id = json.loads((content_root / entry).read_text(encoding="utf-8"))["artworkId"]
         repaired_entries.append(
-            rebuild_package(content_root, entry, regenerate=artwork_id in REGENERATED_PROMPTS)
+            rebuild_package(content_root, entry, regenerate=artwork_id not in PRESERVE_CORRECTED_IDS)
         )
         print(f"Rebuilt {artwork_id}")
     catalog["artworks"] = repaired_entries

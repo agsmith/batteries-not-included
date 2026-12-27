@@ -135,6 +135,13 @@ def request_image(prompt: str, output: Path) -> None:
     except HTTPError as error:
         detail = error.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"OpenAI image generation failed ({error.code}): {detail}") from error
+    except OSError as error:
+        # A socket timeout can surface as an OSError on the hosted runner.
+        # Convert it to a validation failure so this artwork can fall back
+        # instead of holding the entire catalog publication indefinitely.
+        if "timed out" not in str(error).lower():
+            raise
+        raise ValidationError("image generation request timed out") from error
     output.write_bytes(base64.b64decode(result["data"][0]["b64_json"]))
 
 
@@ -149,7 +156,10 @@ def rebuild_package(content_root: Path, entry: str, *, regenerate: bool = False)
     source_path = original_package_root / "line-art.png"
     temporary_source: Optional[Path] = None
 
-    attempts = range(5) if regenerate else range(1)
+    # Keep the daily repair bounded: one normal generation and one simplified
+    # retry are enough to improve a package; the last known-good source is
+    # safer than spending an unbounded amount of time on one image.
+    attempts = range(2) if regenerate else range(1)
     for attempt in attempts:
         if regenerate:
             temporary_source = Path(tempfile.mkstemp(prefix=f"{artwork_id}-", suffix=".png")[1])

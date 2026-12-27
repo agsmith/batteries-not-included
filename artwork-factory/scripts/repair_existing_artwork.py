@@ -6,6 +6,7 @@ import os
 import tempfile
 import urllib.request
 from pathlib import Path
+import re
 from typing import Optional
 from urllib.error import HTTPError
 
@@ -32,6 +33,7 @@ REGENERATED_PROMPTS = {
         "no shading, no gray, no text, no logos, and no copyrighted characters."
     ),
 }
+REPAIR_VERSION = 2
 
 
 def request_image(prompt: str, output: Path) -> None:
@@ -57,8 +59,11 @@ def request_image(prompt: str, output: Path) -> None:
     output.write_bytes(base64.b64decode(result["data"][0]["b64_json"]))
 
 
-def rebuild_package(content_root: Path, entry: str, *, regenerate: bool = False) -> None:
-    package_root = content_root / Path(entry).parent
+def rebuild_package(content_root: Path, entry: str, *, regenerate: bool = False) -> str:
+    original_package_root = content_root / Path(entry).parent
+    base_name = original_package_root.name
+    versioned_name = base_name if re.search(r"-v\d+$", base_name) else f"{base_name}-v{REPAIR_VERSION}"
+    package_root = original_package_root.parent / versioned_name
     manifest_path = content_root / entry
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     artwork_id = manifest["artworkId"]
@@ -80,10 +85,12 @@ def rebuild_package(content_root: Path, entry: str, *, regenerate: bool = False)
             description=manifest.get("description", "Original nostalgic line art."),
             difficulty=manifest.get("difficulty", "easy"),
             access_tier=manifest.get("accessTier", "free"),
+            artwork_version=REPAIR_VERSION,
         )
     finally:
         if temporary_source:
             temporary_source.unlink(missing_ok=True)
+    return f"Artwork/{versioned_name}/manifest.json"
 
 
 def main() -> None:
@@ -91,10 +98,17 @@ def main() -> None:
     content_root = root / "content"
     catalog_path = content_root / "catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    repaired_entries = []
     for entry in catalog["artworks"]:
-        artwork_id = Path(entry).parent.name
-        rebuild_package(content_root, entry, regenerate=artwork_id in REGENERATED_PROMPTS)
+        artwork_id = json.loads((content_root / entry).read_text(encoding="utf-8"))["artworkId"]
+        repaired_entries.append(
+            rebuild_package(content_root, entry, regenerate=artwork_id in REGENERATED_PROMPTS)
+        )
         print(f"Rebuilt {artwork_id}")
+    catalog["artworks"] = repaired_entries
+    catalog["catalogVersion"] += 1
+    catalog_path.write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8")
+    print(f"Catalog version: {catalog['catalogVersion']}")
 
 
 if __name__ == "__main__":

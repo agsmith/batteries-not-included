@@ -34,8 +34,27 @@ REGENERATED_PROMPTS = {
         "the canvas edge, no open contours, no gaps, no dangling strokes, "
         "no shading, no gray, no text, no logos, and no copyrighted characters."
     ),
+    "daily-2026-12-11-eighties-mixtape": (
+        "Create a square black-and-white coloring-book line-art illustration of an 1980s bedroom music setup: "
+        "a stereo, cassette tapes, headphones, bed, lamp, curtains, wall pennant, and a small framed poster. "
+        "Keep the exact objects clearly separated and fully inside the canvas with a generous white margin. "
+        "Use clean medium-thin, uniform black outlines suitable for a children's coloring book: visible and crisp, "
+        "but never thick, bold, chunky, or filled. Every interior area must remain white except for thin outlines; "
+        "no solid black furniture, devices, shadows, or decorative shapes. Each intended color area must have a "
+        "continuous closed contour, with no open gaps or dangling strokes. No line may touch the canvas edge, no "
+        "shading, no gray, no text, no logos, and no copyrighted characters."
+    ),
+    "tv-night-1992-001": (
+        "Create a square black-and-white coloring-book line-art illustration of a cozy 1990s Friday night TV scene: "
+        "a television on a stand, sofa, pillows, coffee table, snacks, lamp, and living-room decor. Keep every object "
+        "fully inside the canvas with a generous white margin. Use clean medium-thin, uniform black outlines suitable "
+        "for a children's coloring book: visible and crisp, but never thick, bold, chunky, or filled. Every interior "
+        "area must remain white except for thin outlines; no solid black furniture, devices, shadows, or decorative "
+        "shapes. Each intended color area must have a continuous closed contour, with no open gaps or dangling strokes. "
+        "No line may touch the canvas edge, no shading, no gray, no text, no logos, and no copyrighted characters."
+    ),
 }
-REPAIR_VERSION = 3
+REPAIR_VERSION = 4
 
 
 def request_image(prompt: str, output: Path) -> None:
